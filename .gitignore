@@ -21,3 +21,16 @@ api/uv.lock
 api/.python-version
 /uv.lock
 /.python-version
+
+# product photos downloaded for the local demo (third-party images; do not publish)
+web/public/product-images/
+
+# Evaluation images and page snapshots (rebuilt by scripts/build_eval_set.py)
+data/eval/cache/
+
+# Master workbook (15 MB, rebuilt by scripts/build_master_workbook.py; build_stats.json is kept)
+data/analytics/*.xlsx
+
+# Editor and macOS files
+.vscode/
+.DS_Store

@@ -19,6 +19,15 @@ describe("ReportView (current backend output)", () => {
     expect(screen.getByText(/User-supplied evidence · not independently verified/)).toBeInTheDocument();
     expect(screen.getByText(/parsed locally as uploaded/)).toBeInTheDocument();
   });
+  it("never prints 'undefined' for fields the API leaves out (stored OFF records have no retailer)", () => {
+    const analysis = makeAnalysis();
+    const product = analysis.report.product as unknown as Record<string, unknown>;
+    product.retailer = null;
+    product.multipack_count = undefined;
+    render(<ReportView analysis={analysis} />);
+    expect(screen.queryByText("undefined")).not.toBeInTheDocument();
+    expect(screen.queryByText("null")).not.toBeInTheDocument();
+  });
   it("shows identity, synthetic badge, price per 100 g and source link", () => {
     render(<ReportView analysis={makeAnalysis()} />);
     expect(screen.getByRole("heading", { level: 1, name: "Choco Crunch Whole Grain Cereal - High Protein" })).toBeInTheDocument();

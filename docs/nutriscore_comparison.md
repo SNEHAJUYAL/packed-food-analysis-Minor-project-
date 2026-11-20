@@ -1,5 +1,9 @@
 # Nutrition score vs Nutri-Score
 
+> **Superseded headline (20 Nov 2026).** This page is the 339-product pilot. The current figure is
+> ρ = 0.737 (95 % CI 0.712–0.761) on 1,712 products from evaluation v1: see
+> [../reports/fdi_eval_results.md](../reports/fdi_eval_results.md) and [EVALUATION_V1_REPORT.md](EVALUATION_V1_REPORT.md).
+
 16 October 2026 · methodology v0.1.0 · numbers from `reports/nutriscore_comparison.json`
 (`PYTHONPATH=src python -m evaluation.nutriscore`).
 

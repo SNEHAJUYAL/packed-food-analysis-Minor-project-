@@ -241,6 +241,16 @@ def test_photo_without_any_reader_says_so(client, monkeypatch):
     assert "brew install tesseract" in r.json()["detail"]["message"]
 
 
+def test_photo_on_hosted_site_offers_the_other_inputs(client, monkeypatch):
+    monkeypatch.setattr(label_image, "available_for_images", lambda: False)
+    monkeypatch.setattr(services.label_ocr, "available", lambda: False)
+    monkeypatch.setenv("VERCEL", "1")
+    r = upload(client, "pack.jpg", PNG, "image/jpeg")
+    assert r.status_code == 503 and r.json()["detail"]["code"] == "photo_reader_missing"
+    message = r.json()["detail"]["message"]
+    assert "not available on the hosted site" in message and "brew" not in message
+
+
 def test_upload_rejections(client):
     assert upload(client, "label.pdf", b"%PDF", "application/pdf").status_code == 415
     assert upload(client, "empty.html", b"", "text/html").json()["detail"]["code"] == "empty_file"

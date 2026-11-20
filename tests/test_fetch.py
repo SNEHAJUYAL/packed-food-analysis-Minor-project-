@@ -170,3 +170,19 @@ def test_dev_allowlist_is_exact_host_and_port(monkeypatch):
     for url in ("http://127.0.0.1:8091/", "http://127.0.0.1/", "http://localhost:8090/"):
         with pytest.raises(F.FetchError):
             F.validate_url(url, PUBLIC)
+
+
+def test_own_client_ignores_proxy_environment(monkeypatch):
+    """A user-supplied URL must never be sent through HTTP(S)_PROXY settings."""
+    seen = {}
+    real_client = httpx.Client
+
+    def spy(*args, **kwargs):
+        seen.update(kwargs)
+        return real_client(*args, transport=httpx.MockTransport(lambda r: httpx.Response(
+            200, headers={"content-type": "text/html"}, text="<html></html>")), **kwargs)
+
+    monkeypatch.setattr(F.httpx, "Client", spy)
+    monkeypatch.setenv("HTTPS_PROXY", "http://proxy.invalid:3128")
+    F.safe_get("https://example.com/p", resolver=lambda h: ["93.184.216.34"])
+    assert seen.get("trust_env") is False

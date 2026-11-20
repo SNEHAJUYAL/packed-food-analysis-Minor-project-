@@ -33,6 +33,13 @@ def engine():
     if url:
         from alembic import command
         from alembic.config import Config
+        from sqlalchemy.engine import make_url
+        # The fixture drops the whole public schema, so never let it touch the real app database.
+        test_db = make_url(url).database
+        app_url = os.environ.get("DATABASE_URL")
+        if (app_url and make_url(app_url).database == test_db) or not (test_db or "").endswith("_test"):
+            pytest.exit(f"TEST_DATABASE_URL must name a separate database ending in _test, not {test_db!r}; "
+                        "it is wiped by these tests.", returncode=2)
         url = url.replace("postgresql://", "postgresql+psycopg://", 1)
         eng = create_engine(url)
         with eng.begin() as c:
@@ -356,3 +363,32 @@ def test_rules_seeded(engine):
         assert len(rules) == 18 and all(r.jurisdiction == "IN" and r.source_url for r in rules)
         hp = next(r for r in rules if r.rule_key == "high_protein")
         assert hp.criteria["threshold_solid"] == 10.8 and "energy (kcal) per 100 g/ml" in hp.required_fields
+
+
+@pytest.mark.parametrize("url", [
+    "https://blinkit.com/prn/x/prid/1",
+    "https://www.zeptonow.com/pn/x/pvid/1",
+    "https://www.swiggy.com/instamart/item/1",
+    "https://www.bigbasket.com/pd/1/x/",
+    "https://www.flipkart.com/x/p/itm1?marketplace=HYPERLOCAL",
+    "https://www.amazon.in/dp/B000000000",
+    "https://www.jiomart.com/p/groceries/x/1",
+])
+def test_analyze_url_reads_one_shop_page_on_request_and_falls_back_to_upload(client, monkeypatch, url):
+    """Intended behaviour (decided 20 Nov 2026): Analyse fetches a shop page the user submitted, once, with
+    the SSRF, robots.txt, size and pacing checks; it never crawls and never works around a refusal. When the
+    site refuses, the user is pointed to a saved page or screenshots."""
+    calls = []
+    monkeypatch.setattr(services, "URL_SOURCE_REGISTRY", DEFAULT_SOURCE_REGISTRY)
+    monkeypatch.setattr(services, "validate_url", lambda u: None)
+
+    def refused(u, **kwargs):
+        calls.append((u, kwargs.get("allowed_hosts")))
+        raise FetchError("fetch_failed", "The site answered HTTP 403.", 502)
+
+    monkeypatch.setattr(services, "fetch", refused)
+    response = client.post("/api/analyze-url", json={"url": url})
+    assert calls == [(url, None)]  # exactly one request for the submitted page
+    detail = response.json()["detail"]
+    assert detail["code"] == "source_fetch_failed"
+    assert "upload a saved page or product screenshots" in detail["message"]

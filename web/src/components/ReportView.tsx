@@ -14,7 +14,7 @@ import { IngredientExplorer } from "./IngredientExplorer";
 import { NutritionTable } from "./NutritionTable";
 import { ScoreSummary } from "./ScoreSummary";
 import { IconAlert, IconImage } from "./icons";
-import { Breadcrumbs, Card, ExternalLink, ScoreRing } from "./ui";
+import { Breadcrumbs, Card, ExternalLink, ScoreRing, buttonClass } from "./ui";
 import { formatInr, formatNumber, formatTimestamp, hostOf, humanize, safeHref, unitFromBasis } from "@/lib/format";
 import type { Evidence, ProductAnalysis } from "@/lib/types";
 
@@ -30,7 +30,8 @@ const SECTIONS = [
 ];
 
 function Field({ label, ev, children }: { label: string; ev?: Evidence | null; children?: ReactNode }) {
-  const known = ev ? ev.value !== null && ev.value !== undefined && ev.value !== "" : true;
+  // A field the API did not send at all (ev null/undefined) is "Not found" too, never the text "undefined".
+  const known = ev ? ev.value !== null && ev.value !== undefined && ev.value !== "" : children !== undefined && children !== null;
   return (
     <div className="min-w-0 rounded-xl bg-slate-50/70 px-3 py-2.5">
       <dt className="text-[11px] font-medium uppercase tracking-wider text-muted">{label}</dt>
@@ -68,7 +69,10 @@ export function ReportView({ analysis, showAlternatives = true }: { analysis: Pr
   const name = p.name?.value || "Unnamed product";
   const imageUrl = p.image_url?.value;
   const [imageFailed, setImageFailed] = useState(false);
-  const safeImageUrl = typeof imageUrl === "string" && /^https:\/\//i.test(imageUrl) ? imageUrl : null;
+  const localImage = analysis.extras?.image_local;
+  const safeImageUrl = typeof localImage === "string" && /^\/product-images\/[\w.-]+$/.test(localImage)
+    ? localImage
+    : typeof imageUrl === "string" && /^https:\/\//i.test(imageUrl) ? imageUrl : null;
 
   const overall = report.overall;
   return (
@@ -108,7 +112,7 @@ export function ReportView({ analysis, showAlternatives = true }: { analysis: Pr
               onError={() => setImageFailed(true)}
             />
             <p className="border-t border-line bg-slate-50 px-3 py-2 text-xs text-muted">
-              Product image from {p.image_url?.source ?? "the extracted listing"}.
+              Product image from {analysis.extras?.image_source ?? p.image_url?.source ?? "the extracted listing"}.
             </p>
           </div>
         ) : (
@@ -207,6 +211,18 @@ export function ReportView({ analysis, showAlternatives = true }: { analysis: Pr
       </Card>
 
       <StatusBanner analysis={analysis} />
+      {analysis.status === "insufficient_data" && p.name?.value ? (
+        <div className="flex flex-col gap-3 rounded-2xl border border-brand-100 bg-brand-50/60 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-slate-700">
+            This page did not give enough nutrition to grade the product. A direct answer searches stored products and
+            Open Food Facts for the same product by name.
+          </p>
+          <Link className={`${buttonClass.primary} shrink-0 !py-2`}
+                href={`/analyze?q=${encodeURIComponent(String(p.name.value).split(" - ")[0].slice(0, 80))}#search`}>
+            Get a direct answer
+          </Link>
+        </div>
+      ) : null}
 
       <nav aria-label="Report sections" className="sticky top-14 z-30 -mx-4 overflow-x-auto border-y border-line bg-canvas/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border lg:top-3">
         <ul className="flex gap-1 whitespace-nowrap">

@@ -1,0 +1,3317 @@
+{
+  "dataset": "data/eval/fdi_eval_v1.jsonl",
+  "dataset_sha256": "16358226ab616d0f",
+  "records": {
+    "nutriscore": 1953,
+    "label_photo": 57,
+    "shop_page": 12
+  },
+  "tolerance": "within 5 % or absolute (energy 5 kcal, sodium 10 mg, others 0.2 g)",
+  "nutriscore": {
+    "funnel": {
+      "records": 1953,
+      "nutrition_score_unknown": 241,
+      "compared": 1712
+    },
+    "scoring_ms_per_product": 3.17,
+    "n_products": 1712,
+    "spearman": 0.737,
+    "spearman_95ci": [
+      0.712,
+      0.761
+    ],
+    "kendall_tau_b": 0.614,
+    "kendall_95ci": [
+      0.592,
+      0.635
+    ],
+    "complete_products": 1350,
+    "spearman_complete_only": 0.76,
+    "n_at_100": 128,
+    "by_category": {
+      "beverages": {
+        "n": 456,
+        "spearman": 0.771,
+        "spearman_95ci": [
+          0.73,
+          0.809
+        ],
+        "nutriscore_grades": {
+          "a": 4,
+          "b": 62,
+          "c": 51,
+          "d": 28,
+          "e": 311
+        }
+      },
+      "biscuits_cookies": {
+        "n": 596,
+        "spearman": 0.498,
+        "spearman_95ci": [
+          0.435,
+          0.556
+        ],
+        "nutriscore_grades": {
+          "a": 2,
+          "b": 3,
+          "c": 16,
+          "d": 77,
+          "e": 498
+        }
+      },
+      "breakfast_cereals": {
+        "n": 237,
+        "spearman": 0.867,
+        "spearman_95ci": [
+          0.832,
+          0.894
+        ],
+        "nutriscore_grades": {
+          "a": 72,
+          "b": 22,
+          "c": 63,
+          "d": 49,
+          "e": 31
+        }
+      },
+      "instant_noodles": {
+        "n": 4,
+        "spearman": 0.943,
+        "spearman_95ci": null,
+        "nutriscore_grades": {
+          "d": 2,
+          "e": 2
+        }
+      },
+      "namkeen_chips": {
+        "n": 419,
+        "spearman": 0.711,
+        "spearman_95ci": [
+          0.658,
+          0.756
+        ],
+        "nutriscore_grades": {
+          "a": 2,
+          "b": 6,
+          "c": 21,
+          "d": 96,
+          "e": 294
+        }
+      }
+    },
+    "n_by_nutriscore_grade": {
+      "a": {
+        "n": 80,
+        "q1": 95.0,
+        "median": 98.0,
+        "q3": 100.0
+      },
+      "b": {
+        "n": 93,
+        "q1": 95.0,
+        "median": 100.0,
+        "q3": 100.0
+      },
+      "c": {
+        "n": 151,
+        "q1": 80.0,
+        "median": 86.0,
+        "q3": 96.0
+      },
+      "d": {
+        "n": 252,
+        "q1": 43.2,
+        "median": 54.0,
+        "q3": 67.0
+      },
+      "e": {
+        "n": 1136,
+        "q1": 13.0,
+        "median": 23.0,
+        "q3": 39.0
+      }
+    },
+    "band_agreement": {
+      "exact": 1039,
+      "within_one_grade": 1487,
+      "n": 1712,
+      "exact_rate": 0.607,
+      "within_one_rate": 0.869,
+      "rows_nutriscore_cols_n_band": {
+        "a": {
+          "a": 74,
+          "b": 6,
+          "c": 0,
+          "d": 0,
+          "e": 0
+        },
+        "b": {
+          "a": 84,
+          "b": 6,
+          "c": 2,
+          "d": 0,
+          "e": 1
+        },
+        "c": {
+          "a": 88,
+          "b": 41,
+          "c": 10,
+          "d": 7,
+          "e": 5
+        },
+        "d": {
+          "a": 13,
+          "b": 38,
+          "c": 73,
+          "d": 78,
+          "e": 50
+        },
+        "e": {
+          "a": 7,
+          "b": 25,
+          "c": 48,
+          "d": 185,
+          "e": 871
+        }
+      }
+    },
+    "largest_disagreements": [
+      {
+        "name": "Aloo Bhujia",
+        "brand": "Crax",
+        "category": "namkeen_chips",
+        "nutriscore": "d",
+        "n": 1,
+        "missing": [
+          "energy"
+        ],
+        "subscores": {
+          "sodium": 2.0,
+          "saturated_fat": 0.0,
+          "energy": null
+        },
+        "direction": "N lower than Nutri-Score",
+        "percentile_gap": -70
+      },
+      {
+        "name": "Happy happy biscuit - Parle - Parle",
+        "brand": "Parle",
+        "category": "biscuits_cookies",
+        "nutriscore": "d",
+        "n": 8,
+        "missing": [
+          "energy"
+        ],
+        "subscores": {
+          "total_sugars": 24.89,
+          "saturated_fat": 0.0,
+          "energy": null,
+          "fibre": 0.0
+        },
+        "direction": "N lower than Nutri-Score",
+        "percentile_gap": -63
+      },
+      {
+        "name": "Red bull energy drink 350ml",
+        "brand": "Red Bull",
+        "category": "beverages",
+        "nutriscore": "e",
+        "n": 100,
+        "missing": [
+          "energy"
+        ],
+        "subscores": {
+          "total_sugars": 100.0,
+          "energy": null
+        },
+        "direction": "N higher than Nutri-Score",
+        "percentile_gap": 63
+      },
+      {
+        "name": "Coconut Milk",
+        "brand": "Hommade",
+        "category": "beverages",
+        "nutriscore": "e",
+        "n": 100,
+        "missing": [
+          "energy"
+        ],
+        "subscores": {
+          "total_sugars": 100.0,
+          "energy": null
+        },
+        "direction": "N higher than Nutri-Score",
+        "percentile_gap": 63
+      },
+      {
+        "name": "Glucon D 500g cbd",
+        "brand": "Dabur",
+        "category": "beverages",
+        "nutriscore": "e",
+        "n": 100,
+        "missing": [
+          "energy"
+        ],
+        "subscores": {
+          "total_sugars": 100.0,
+          "energy": null
+        },
+        "direction": "N higher than Nutri-Score",
+        "percentile_gap": 63
+      },
+      {
+        "name": "WrathX Preworkout",
+        "brand": "MuscleBlaze",
+        "category": "beverages",
+        "nutriscore": "e",
+        "n": 100,
+        "missing": [
+          "energy"
+        ],
+        "subscores": {
+          "total_sugars": 100.0,
+          "energy": null
+        },
+        "direction": "N higher than Nutri-Score",
+        "percentile_gap": 63
+      },
+      {
+        "name": "Coconãd Coconut Milk",
+        "brand": "KLF",
+        "category": "beverages",
+        "nutriscore": "e",
+        "n": 100,
+        "missing": [
+          "energy"
+        ],
+        "subscores": {
+          "total_sugars": 100.0,
+          "energy": null
+        },
+        "direction": "N higher than Nutri-Score",
+        "percentile_gap": 63
+      },
+      {
+        "name": "Jimjam 57g (57)",
+        "brand": "Britannia",
+        "category": "biscuits_cookies",
+        "nutriscore": "d",
+        "n": 9,
+        "missing": [
+          "energy"
+        ],
+        "subscores": {
+          "total_sugars": 21.51,
+          "saturated_fat": 4.0,
+          "energy": null,
+          "fibre": 0.0
+        },
+        "direction": "N lower than Nutri-Score",
+        "percentile_gap": -62
+      }
+    ],
+    "balanced_grade_accuracy": 0.427,
+    "per_grade_recall": {
+      "a": 0.925,
+      "b": 0.065,
+      "c": 0.066,
+      "d": 0.31,
+      "e": 0.767
+    },
+    "majority_baseline_exact": 0.664
+  },
+  "label_photo": {
+    "n_products": 57,
+    "failures": {
+      "no_nutrient_rows_read": 34,
+      "panel_read_but_basis_not_found": 19
+    },
+    "nutrient_fields_overall": {
+      "n": 425,
+      "correct": 5,
+      "wrong": 9,
+      "missing": 411,
+      "accuracy": 0.012,
+      "precision": 0.357,
+      "coverage": 0.033
+    },
+    "nutrient_fields_by_field": {
+      "energy": {
+        "n": 57,
+        "correct": 1,
+        "wrong": 1,
+        "missing": 55,
+        "accuracy": 0.018,
+        "precision": 0.5,
+        "coverage": 0.035
+      },
+      "protein": {
+        "n": 57,
+        "correct": 1,
+        "wrong": 0,
+        "missing": 56,
+        "accuracy": 0.018,
+        "precision": 1.0,
+        "coverage": 0.018
+      },
+      "carbohydrate": {
+        "n": 57,
+        "correct": 0,
+        "wrong": 2,
+        "missing": 55,
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "coverage": 0.035
+      },
+      "total_sugars": {
+        "n": 57,
+        "correct": 1,
+        "wrong": 1,
+        "missing": 55,
+        "accuracy": 0.018,
+        "precision": 0.5,
+        "coverage": 0.035
+      },
+      "total_fat": {
+        "n": 57,
+        "correct": 0,
+        "wrong": 2,
+        "missing": 55,
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "coverage": 0.035
+      },
+      "saturated_fat": {
+        "n": 53,
+        "correct": 1,
+        "wrong": 1,
+        "missing": 51,
+        "accuracy": 0.019,
+        "precision": 0.5,
+        "coverage": 0.038
+      },
+      "fibre": {
+        "n": 33,
+        "correct": 1,
+        "wrong": 1,
+        "missing": 31,
+        "accuracy": 0.03,
+        "precision": 0.5,
+        "coverage": 0.061
+      },
+      "sodium": {
+        "n": 54,
+        "correct": 0,
+        "wrong": 1,
+        "missing": 53,
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "coverage": 0.019
+      }
+    },
+    "ingredients": {
+      "products": 49,
+      "gold_ingredients": 416,
+      "tp": 28,
+      "fp": 38,
+      "fn": 388,
+      "precision": 0.424,
+      "recall": 0.067,
+      "f1": 0.116
+    },
+    "same_nutrition_grade_as_typed_values": {
+      "n": 57,
+      "same": 1,
+      "rate": 0.018
+    },
+    "ocr_ms": {
+      "n": 57,
+      "median": 1143,
+      "p90": 2236,
+      "max": 3925
+    },
+    "products": [
+      {
+        "id": "ph-8901764012273",
+        "name": "Coca Cola Coke Brand 750ml",
+        "fields": {
+          "energy": {
+            "truth": 44.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 11.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 11.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 8.5,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1080
+      },
+      {
+        "id": "ph-8905632021107",
+        "name": "spoton jucie",
+        "fields": {
+          "energy": {
+            "truth": 63.0,
+            "app": 63.0,
+            "outcome": "correct"
+          },
+          "protein": {
+            "truth": 1.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 14.4,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 11.5,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": "per_100ml",
+        "ocr_ms": 902
+      },
+      {
+        "id": "ph-8908010875408",
+        "name": "Guava Drink",
+        "fields": {
+          "energy": {
+            "truth": 60.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 0.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 15.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 7.4,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 678
+      },
+      {
+        "id": "ph-8901071732598",
+        "name": "HERSHEY'S",
+        "fields": {
+          "energy": {
+            "truth": 88.333,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 1.667,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 16.111,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 16.111,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 1.778,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 1.389,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 57.222,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1809
+      },
+      {
+        "id": "ph-8901764032912",
+        "name": "Sprite",
+        "fields": {
+          "energy": {
+            "truth": 40.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 10.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 9.8,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 14.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 683
+      },
+      {
+        "id": "ph-8904272600154",
+        "name": "Storia Tender Coconut Water",
+        "fields": {
+          "energy": {
+            "truth": 20.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 0.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 5.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 21.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 533
+      },
+      {
+        "id": "ph-8908013140459",
+        "name": "Sparkling Water",
+        "fields": {
+          "energy": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 50.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 548
+      },
+      {
+        "id": "ph-8902080013395",
+        "name": "Tropicana Mixed Fruit Delight 1ltr Juice",
+        "fields": {
+          "energy": {
+            "truth": 49.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 12.3,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 12.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 28.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1872
+      },
+      {
+        "id": "ph-8908012471004",
+        "name": "Indian tonic water",
+        "fields": {
+          "energy": {
+            "truth": 22.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 5.4,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 4.8,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 228
+      },
+      {
+        "id": "ph-8904057396883",
+        "name": "Hatsun Yoghurt Shake Mango",
+        "fields": {
+          "energy": {
+            "truth": 186.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 5.3,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 33.3,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 33.3,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 3.5,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 2.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 70.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 628
+      },
+      {
+        "id": "ph-8906002661176",
+        "name": "Coconãd Coconut Milk",
+        "fields": {
+          "energy": {
+            "truth": 173.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 1.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 4.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 17.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 16.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 12.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 931
+      },
+      {
+        "id": "ph-7622202326172",
+        "name": "Cadbury Dairy Milk Silk Roast Almond",
+        "fields": {
+          "energy": {
+            "truth": 560.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 9.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 52.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 46.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 35.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 19.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 104.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1631
+      },
+      {
+        "id": "ph-8901063142664",
+        "name": "britannia",
+        "fields": {
+          "energy": {
+            "truth": 483.0,
+            "app": 3.0,
+            "outcome": "wrong"
+          },
+          "protein": {
+            "truth": 9.3,
+            "app": 9.39,
+            "outcome": "correct"
+          },
+          "carbohydrate": {
+            "truth": 68.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 12.7,
+            "app": 127.0,
+            "outcome": "wrong"
+          },
+          "total_fat": {
+            "truth": 20.8,
+            "app": 208.0,
+            "outcome": "wrong"
+          },
+          "saturated_fat": {
+            "truth": 10.3,
+            "app": 10.39,
+            "outcome": "correct"
+          },
+          "fibre": {
+            "truth": 6.7,
+            "app": 6.79,
+            "outcome": "correct"
+          },
+          "sodium": {
+            "truth": 362.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": "per_100g",
+        "ocr_ms": 1653
+      },
+      {
+        "id": "ph-8901719134852",
+        "name": "Parle-G",
+        "fields": {
+          "energy": {
+            "truth": 3.4,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 6.9,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 77.3,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 25.5,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 13.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 6.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1410
+      },
+      {
+        "id": "ph-8906009073965",
+        "name": "Danish Coconut Cookies",
+        "fields": {
+          "energy": {
+            "truth": 532.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 6.5,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 60.3,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 34.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 29.4,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 20.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 8.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 260.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 2320
+      },
+      {
+        "id": "ph-8901725132873",
+        "name": "dark fantasy Choc Fills",
+        "fields": {
+          "energy": {
+            "truth": 504.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 5.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 63.9,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 37.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 25.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 11.4,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 40.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 2051
+      },
+      {
+        "id": "ph-8901063368606",
+        "name": "Gobbles Frooty Fun Cake",
+        "fields": {
+          "energy": {
+            "truth": 415.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 5.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 59.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 30.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 17.3,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 9.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 252.6,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1826
+      },
+      {
+        "id": "ph-8000500126936",
+        "name": "Ferrero Rocher",
+        "fields": {
+          "energy": {
+            "truth": 584.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 8.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 48.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 40.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 40.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 16.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 80.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 951
+      },
+      {
+        "id": "ph-8904132913325",
+        "name": "Indipendence Choco Vanilla Creme",
+        "fields": {
+          "energy": {
+            "truth": 473.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 7.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 74.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 37.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 16.3,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 8.3,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 199.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1038
+      },
+      {
+        "id": "ph-0840205712915",
+        "name": "Potata",
+        "fields": {
+          "energy": {
+            "truth": 456.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 8.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 72.8,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 22.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 14.8,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 5.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 980.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 717
+      },
+      {
+        "id": "ph-8906005618368",
+        "name": "Choco Cake Sliced",
+        "fields": {
+          "energy": {
+            "truth": 427.9,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 7.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 52.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 29.5,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 21.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 12.8,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 230.5,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1231
+      },
+      {
+        "id": "ph-8901063093522",
+        "name": "Good Day - Cashew Cookies",
+        "fields": {
+          "energy": {
+            "truth": 512.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 7.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 67.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 22.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 24.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 11.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 909
+      },
+      {
+        "id": "ph-8992760221028",
+        "name": "17000725 Oreo Original (Vanilla)",
+        "fields": {
+          "energy": {
+            "truth": 471.014,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 3.623,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 72.464,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 39.855,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 21.739,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 9.058,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 3.623,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 507.246,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1101
+      },
+      {
+        "id": "ph-8901058005233",
+        "name": "Kitkat mini chocolate coated wafer",
+        "fields": {
+          "energy": {
+            "truth": 438.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 6.4,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 47.4,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 35.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 24.8,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 24.5,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 97.4,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 980
+      },
+      {
+        "id": "ph-8906136651968",
+        "name": "High Protein Oats Chocolate",
+        "fields": {
+          "energy": {
+            "truth": 392.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 25.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 54.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 14.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 8.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 2.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 9.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 130.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 665
+      },
+      {
+        "id": "ph-8906136651951",
+        "name": "Pintola High Protein Oats Dark Chocolate",
+        "fields": {
+          "energy": {
+            "truth": 392.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 25.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 54.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 14.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 8.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 2.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 9.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 130.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 915
+      },
+      {
+        "id": "ph-0946223490351",
+        "name": "Millet Muesli",
+        "fields": {
+          "energy": {
+            "truth": 756.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 25.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 158.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 6.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 2.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 0.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 28.8,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 130.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 3275
+      },
+      {
+        "id": "ph-8904320002565",
+        "name": "OATS",
+        "fields": {
+          "energy": {
+            "truth": 398.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 17.83,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 65.07,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 1.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 7.38,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 1.31,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 14.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 0.005,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1783
+      },
+      {
+        "id": "ph-8904335603429",
+        "name": "26g High Protein Oats Dark Chocolate",
+        "fields": {
+          "energy": {
+            "truth": 364.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 26.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 57.3,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 15.9,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 5.9,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 1.3,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 11.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 130.4,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 2795
+      },
+      {
+        "id": "ph-8908005144618",
+        "name": "Yoga Bar Super Muesli 0% Added Sugar",
+        "fields": {
+          "energy": {
+            "truth": 370.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 15.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 60.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 10.5,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 1.75,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 15.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 53.25,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1143
+      },
+      {
+        "id": "ph-8904335600329",
+        "name": "Dark Chocolate And Cranberry Muesli",
+        "fields": {
+          "energy": {
+            "truth": 408.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 12.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 69.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 14.9,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 11.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 3.4,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 10.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 114.3,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 2001
+      },
+      {
+        "id": "ph-8901499008893",
+        "name": "Kellogg's Corn flakes original",
+        "fields": {
+          "energy": {
+            "truth": 378.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 6.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 86.9,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 9.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 1.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 0.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 400.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1242
+      },
+      {
+        "id": "ph-0004444444389",
+        "name": "Ragi Squares",
+        "fields": {
+          "energy": {
+            "truth": 456.33,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 8.33,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 76.67,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 24.67,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 13.33,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 6.67,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 6.67,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 0.3,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1110
+      },
+      {
+        "id": "ph-8901499008190",
+        "name": "Corn flakes",
+        "fields": {
+          "energy": {
+            "truth": 378.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 6.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 86.9,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 9.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 1.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 0.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 2.5,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 490.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 801
+      },
+      {
+        "id": "ph-0641837433199",
+        "name": "Protein Oats",
+        "fields": {
+          "energy": {
+            "truth": 393.47,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 27.04,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 55.01,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 14.52,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 8.15,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 2.08,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 9.75,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 132.78,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 2675
+      },
+      {
+        "id": "ph-8908005144632",
+        "name": "Muesli dark chocolate cranberry",
+        "fields": {
+          "energy": {
+            "truth": 437.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 12.3,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 67.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 6.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 13.3,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 4.9,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 9.4,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 90.6,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1752
+      },
+      {
+        "id": "ph-5060250610058",
+        "name": "Kabuto Noodles Chicken Ramen",
+        "fields": {
+          "energy": {
+            "truth": 64.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 2.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 13.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 2.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 0.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 360.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1006
+      },
+      {
+        "id": "ph-8901058006148",
+        "name": "maggie chicken noodles",
+        "fields": {
+          "energy": {
+            "truth": 401.408,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 7.746,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 66.056,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 1.127,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 11.831,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 7.606,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 999.859,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 655
+      },
+      {
+        "id": "ph-8901058024425",
+        "name": "Maggie Double Masala Instant Noodles",
+        "fields": {
+          "energy": {
+            "truth": 369.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 7.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 55.3,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 1.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 13.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 9.3,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 1242.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1689
+      },
+      {
+        "id": "ph-8901058858860",
+        "name": "Maggi Atta noodle - Masala",
+        "fields": {
+          "energy": {
+            "truth": 422.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 12.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 60.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 2.8,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 14.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 7.4,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 6.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 1100.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 808
+      },
+      {
+        "id": "ph-8906090575546",
+        "name": "K-Bomv Ramen",
+        "fields": {
+          "energy": {
+            "truth": 438.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 9.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 65.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 6.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 15.9,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 4.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 1920000.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1865
+      },
+      {
+        "id": "ph-8901058000306",
+        "name": "Maggie Masala Noodles 560G",
+        "fields": {
+          "energy": {
+            "truth": 442.857,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 8.571,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 60.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 1.429,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 18.571,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 10.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 2.857,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 1028.57,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 211
+      },
+      {
+        "id": "ph-8901725019754",
+        "name": "Yippee! Korean Fiery Hot",
+        "fields": {
+          "energy": {
+            "truth": 439.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 8.5,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 64.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 2.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 17.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 8.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 1770.6,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1279
+      },
+      {
+        "id": "ph-8901595963348",
+        "name": "Instant noodles",
+        "fields": {
+          "energy": {
+            "truth": 433.333,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 9.667,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 63.5,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 4.167,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 15.667,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 9.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 8.833,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 1673.333,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1179
+      },
+      {
+        "id": "ph-8901058027129",
+        "name": "Maggi 2-minute noodles with limited edition bowl",
+        "fields": {
+          "energy": {
+            "truth": 384.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 8.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 59.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 1.8,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 12.5,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 8.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 1000.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1374
+      },
+      {
+        "id": "ph-8901491000208",
+        "name": "Sweet chilli Doritos",
+        "fields": {
+          "energy": {
+            "truth": 499.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 6.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 65.5,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 6.5,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 23.4,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 8.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 641.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1001
+      },
+      {
+        "id": "ph-8906010503482",
+        "name": "Tomato Twist",
+        "fields": {
+          "energy": {
+            "truth": 550.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 5.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 55.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 5.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 35.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 500.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 234
+      },
+      {
+        "id": "ph-8886467124716",
+        "name": "Pringles original",
+        "fields": {
+          "energy": {
+            "truth": 523.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 5.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 62.8,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 0.4,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 27.9,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 14.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 469.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 880
+      },
+      {
+        "id": "ph-8901491100519",
+        "name": "Kurkure",
+        "fields": {
+          "energy": {
+            "truth": 557.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 6.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 57.7,
+            "app": 7.0,
+            "outcome": "wrong"
+          },
+          "total_sugars": {
+            "truth": 2.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 33.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 7.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 796.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": "per_100g",
+        "ocr_ms": 2236
+      },
+      {
+        "id": "ph-9556023331597",
+        "name": "Super ring",
+        "fields": {
+          "energy": {
+            "truth": 570.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 6.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 45.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 10.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 39.333,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 20.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 6.667,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 633.333,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 3925
+      },
+      {
+        "id": "ph-8906010500610",
+        "name": "Chata Pataka Tomato",
+        "fields": {
+          "energy": {
+            "truth": 552.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 6.5,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 56.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 5.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 33.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 16.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 710.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1468
+      },
+      {
+        "id": "ph-8906010501259",
+        "name": "Masala sev murmura",
+        "fields": {
+          "energy": {
+            "truth": 482.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 10.9,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 53.8,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 9.4,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 23.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 10.5,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 7.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 811.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1154
+      },
+      {
+        "id": "ph-8901491002905",
+        "name": "Kurkure",
+        "fields": {
+          "energy": {
+            "truth": 557.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 5.5,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 57.8,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 4.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 33.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 15.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 684.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 2778
+      },
+      {
+        "id": "ph-4019041001057",
+        "name": "Roasted Chana with skin",
+        "fields": {
+          "energy": {
+            "truth": 210.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 14.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 34.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 2.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 8.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 1534
+      },
+      {
+        "id": "ph-8901491003537",
+        "name": "Cheetos Masala Balls",
+        "fields": {
+          "energy": {
+            "truth": 504.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 8.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 65.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 1.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 23.1,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 5.4,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 862.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 485
+      },
+      {
+        "id": "ph-8904071702196",
+        "name": "Banana chips",
+        "fields": {
+          "energy": {
+            "truth": 533.333,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 1.667,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 63.333,
+            "app": 0.038,
+            "outcome": "wrong"
+          },
+          "total_sugars": {
+            "truth": 0.0,
+            "app": 0.0,
+            "outcome": "correct"
+          },
+          "total_fat": {
+            "truth": 30.0,
+            "app": 85.0,
+            "outcome": "wrong"
+          },
+          "saturated_fat": {
+            "truth": 15.0,
+            "app": 209.0,
+            "outcome": "wrong"
+          },
+          "fibre": {
+            "truth": 3.333,
+            "app": 2.0,
+            "outcome": "wrong"
+          },
+          "sodium": {
+            "truth": 133.333,
+            "app": 80.0,
+            "outcome": "wrong"
+          }
+        },
+        "basis_found": "per_100g",
+        "ocr_ms": 1667
+      },
+      {
+        "id": "ph-8901491361026",
+        "name": "Kurkure Masala Munch",
+        "fields": {
+          "energy": {
+            "truth": 558.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "protein": {
+            "truth": 6.4,
+            "app": null,
+            "outcome": "missing"
+          },
+          "carbohydrate": {
+            "truth": 55.2,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_sugars": {
+            "truth": 1.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "total_fat": {
+            "truth": 34.7,
+            "app": null,
+            "outcome": "missing"
+          },
+          "saturated_fat": {
+            "truth": 15.6,
+            "app": null,
+            "outcome": "missing"
+          },
+          "fibre": {
+            "truth": 0.0,
+            "app": null,
+            "outcome": "missing"
+          },
+          "sodium": {
+            "truth": 892.0,
+            "app": null,
+            "outcome": "missing"
+          }
+        },
+        "basis_found": null,
+        "ocr_ms": 576
+      }
+    ]
+  },
+  "shop_page": {
+    "n_pages": 12,
+    "pages_fetched": 7,
+    "fetch_rate": 0.583,
+    "name_accuracy": 0.417,
+    "brand_accuracy": 0.083,
+    "nutrient_fields_overall": {
+      "n": 91,
+      "correct": 0,
+      "wrong": 0,
+      "missing": 91,
+      "accuracy": 0.0,
+      "precision": null,
+      "coverage": 0.0
+    },
+    "nutrient_fields_by_field": {
+      "energy": {
+        "n": 11,
+        "correct": 0,
+        "wrong": 0,
+        "missing": 11,
+        "accuracy": 0.0,
+        "precision": null,
+        "coverage": 0.0
+      },
+      "protein": {
+        "n": 10,
+        "correct": 0,
+        "wrong": 0,
+        "missing": 10,
+        "accuracy": 0.0,
+        "precision": null,
+        "coverage": 0.0
+      },
+      "carbohydrate": {
+        "n": 11,
+        "correct": 0,
+        "wrong": 0,
+        "missing": 11,
+        "accuracy": 0.0,
+        "precision": null,
+        "coverage": 0.0
+      },
+      "total_sugars": {
+        "n": 11,
+        "correct": 0,
+        "wrong": 0,
+        "missing": 11,
+        "accuracy": 0.0,
+        "precision": null,
+        "coverage": 0.0
+      },
+      "added_sugars": {
+        "n": 10,
+        "correct": 0,
+        "wrong": 0,
+        "missing": 10,
+        "accuracy": 0.0,
+        "precision": null,
+        "coverage": 0.0
+      },
+      "total_fat": {
+        "n": 10,
+        "correct": 0,
+        "wrong": 0,
+        "missing": 10,
+        "accuracy": 0.0,
+        "precision": null,
+        "coverage": 0.0
+      },
+      "saturated_fat": {
+        "n": 8,
+        "correct": 0,
+        "wrong": 0,
+        "missing": 8,
+        "accuracy": 0.0,
+        "precision": null,
+        "coverage": 0.0
+      },
+      "trans_fat": {
+        "n": 7,
+        "correct": 0,
+        "wrong": 0,
+        "missing": 7,
+        "accuracy": 0.0,
+        "precision": null,
+        "coverage": 0.0
+      },
+      "fibre": {
+        "n": 5,
+        "correct": 0,
+        "wrong": 0,
+        "missing": 5,
+        "accuracy": 0.0,
+        "precision": null,
+        "coverage": 0.0
+      },
+      "sodium": {
+        "n": 8,
+        "correct": 0,
+        "wrong": 0,
+        "missing": 8,
+        "accuracy": 0.0,
+        "precision": null,
+        "coverage": 0.0
+      }
+    },
+    "ingredients": {
+      "products": 11,
+      "gold_ingredients": 82,
+      "tp": 2,
+      "fp": 1,
+      "fn": 80,
+      "precision": 0.667,
+      "recall": 0.024,
+      "f1": 0.047
+    },
+    "fetch_ms": {
+      "n": 12,
+      "median": 1862,
+      "p90": 2991,
+      "max": 3058
+    },
+    "pages": [
+      {
+        "id": "sp-01",
+        "name": "Amul Salted Butter",
+        "shop_url": "https://www.zeptonow.com/pn/amul-salted-butter/pvid/8da0c985-dc37-495c-a8bd-6019c120cb44",
+        "fetch_status": "ok",
+        "fetch_ms": 1099,
+        "extractors_with_output": [
+          "html"
+        ],
+        "name_ok": false,
+        "brand_ok": false,
+        "nutrients": {
+          "missing": 9
+        }
+      },
+      {
+        "id": "sp-02",
+        "name": "Crax Peri Peri Ragi Chips",
+        "shop_url": "https://www.bigbasket.com/pd/40347601/crax-peri-peri-ragi-chips-80-g",
+        "fetch_status": "FetchError: The site answered HTTP 403.",
+        "fetch_ms": 1169,
+        "extractors_with_output": [],
+        "name_ok": false,
+        "brand_ok": false,
+        "nutrients": {
+          "missing": 10
+        }
+      },
+      {
+        "id": "sp-03",
+        "name": "Oreo Original",
+        "shop_url": "https://www.bigbasket.com/pd/277584/cadbury-oreo-creme-biscuit-vanilla-original-120-g",
+        "fetch_status": "FetchError: The site answered HTTP 403.",
+        "fetch_ms": 3009,
+        "extractors_with_output": [],
+        "name_ok": false,
+        "brand_ok": false,
+        "nutrients": {
+          "missing": 9
+        }
+      },
+      {
+        "id": "sp-04",
+        "name": "Quaker Oats",
+        "shop_url": "https://www.bigbasket.com/pd/266122/quaker-oats-breakfast-cereal-rich-in-protein-dietary-fibre-nutritious-easy-to-cook-400-g-pouch",
+        "fetch_status": "FetchError: The site answered HTTP 403.",
+        "fetch_ms": 2991,
+        "extractors_with_output": [],
+        "name_ok": false,
+        "brand_ok": false,
+        "nutrients": {
+          "missing": 10
+        }
+      },
+      {
+        "id": "sp-05",
+        "name": "Bagrrys White Oats",
+        "shop_url": "https://www.shopsy.in/bagrry-s-bagrrys-india-private-limited-white-oats/p/itmf3qzpgfyxp8gu",
+        "fetch_status": "ok",
+        "fetch_ms": 2724,
+        "extractors_with_output": [
+          "json-ld",
+          "html"
+        ],
+        "name_ok": true,
+        "brand_ok": false,
+        "nutrients": {
+          "missing": 10
+        }
+      },
+      {
+        "id": "sp-06",
+        "name": "Real Fruit Power Mixed Fruit",
+        "shop_url": "https://blinkit.com/prn/real-fruit-power-mixed-fruit-juice-1-l/prid/353",
+        "fetch_status": "ok",
+        "fetch_ms": 1413,
+        "extractors_with_output": [
+          "json-ld",
+          "html"
+        ],
+        "name_ok": true,
+        "brand_ok": false,
+        "nutrients": {
+          "missing": 9
+        }
+      },
+      {
+        "id": "sp-07",
+        "name": "Tang Orange Drink Powder",
+        "shop_url": "https://blinkit.com/prn/tang-instant-drink-mix-orange-flavour/prid/20189",
+        "fetch_status": "ok",
+        "fetch_ms": 1945,
+        "extractors_with_output": [
+          "json-ld",
+          "html"
+        ],
+        "name_ok": true,
+        "brand_ok": false,
+        "nutrients": {
+          "missing": 7
+        }
+      },
+      {
+        "id": "sp-08",
+        "name": "Boost Health Drink",
+        "shop_url": "https://www.bigbasket.com/pd/40222230/boost-energy-nutrition-drink-500-g-pouch",
+        "fetch_status": "FetchError: The site answered HTTP 403.",
+        "fetch_ms": 1157,
+        "extractors_with_output": [],
+        "name_ok": false,
+        "brand_ok": false,
+        "nutrients": {
+          "missing": 7
+        }
+      },
+      {
+        "id": "sp-09",
+        "name": "Nestle KitKat 4 Fingers",
+        "shop_url": "https://instamart.in/p/nestl-kitkat-4-fingers-choco-coated-wafer-bar-IBFCCFRDMP",
+        "fetch_status": "ok",
+        "fetch_ms": 1947,
+        "extractors_with_output": [
+          "json-ld",
+          "html"
+        ],
+        "name_ok": true,
+        "brand_ok": false,
+        "nutrients": {
+          "missing": 9
+        }
+      },
+      {
+        "id": "sp-10",
+        "name": "Sweet Karam Coffee Classic Tapioca Chips",
+        "shop_url": "https://sweetkaramcoffee.in/products/tapioca-chips",
+        "fetch_status": "ok",
+        "fetch_ms": 1778,
+        "extractors_with_output": [
+          "json-ld",
+          "html"
+        ],
+        "name_ok": false,
+        "brand_ok": false,
+        "nutrients": {}
+      },
+      {
+        "id": "sp-11",
+        "name": "Modern Kitchen Spicy Murukku",
+        "shop_url": "https://www.bigbasket.com/pd/40356228/modern-kitchens-spicy-murukku-100-g",
+        "fetch_status": "FetchError: The site answered HTTP 403.",
+        "fetch_ms": 1232,
+        "extractors_with_output": [],
+        "name_ok": false,
+        "brand_ok": false,
+        "nutrients": {
+          "missing": 8
+        }
+      },
+      {
+        "id": "sp-12",
+        "name": "RAW Pressery Iced Green Tea Peach",
+        "shop_url": "https://www.modernbazaar.online/product/raw-pressery-peach-green-iced-tea",
+        "fetch_status": "ok",
+        "fetch_ms": 3058,
+        "extractors_with_output": [
+          "json-ld",
+          "html"
+        ],
+        "name_ok": true,
+        "brand_ok": true,
+        "nutrients": {
+          "missing": 3
+        }
+      }
+    ]
+  }
+}

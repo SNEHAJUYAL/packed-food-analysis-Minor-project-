@@ -1,0 +1,41 @@
+{
+  "workbook": "data/analytics/MINOR_PROJECT_MASTER_DATA_WAREHOUSE.xlsx",
+  "sheets": 27,
+  "rows": {
+    "README_AND_PROJECT_GUIDE": 54,
+    "DATA_DICTIONARY": 357,
+    "DATA_SOURCE_REGISTER": 13,
+    "PRODUCT_MASTER": 27224,
+    "BRAND_DIMENSION": 4957,
+    "CATEGORY_DIMENSION": 2783,
+    "NUTRITION_FACTS": 115422,
+    "INGREDIENT_MASTER": 7382,
+    "PRODUCT_INGREDIENT_BRIDGE": 82464,
+    "ALLERGEN_MASTER": 91,
+    "PRODUCT_ALLERGEN_BRIDGE": 8935,
+    "PRODUCT_CLAIMS": 15501,
+    "PRODUCT_ANALYSIS": 3540,
+    "PRODUCT_PRICE_OBSERVATIONS": 101,
+    "RETAILER_DIMENSION": 29,
+    "PRODUCT_MATCHING": 220,
+    "PRODUCT_RECOMMENDATIONS": 0,
+    "IMAGE_OCR_DATA": 106,
+    "FOOD_COMPOSITION_REFERENCE": 0,
+    "FOOD_IMAGE_ML_REFERENCE": 0,
+    "ML_TRAINING_DATA": 4722,
+    "ML_MODEL_REGISTER": 7,
+    "DATA_QUALITY_REPORT": 37,
+    "PROJECT_PROGRESS_TRACKER": 14,
+    "POWER_BI_KPI_REFERENCE": 17,
+    "RESEARCH_AND_EVIDENCE_REGISTER": 10,
+    "VALIDATION_LISTS": 29
+  },
+  "build_log": [
+    "Read Power BI dataset at /Users/snehajuyal/Downloads/powerbi_dataset (OFF snapshot 2026-11-19); Mendeley CSV packaged_foods_india.csv (852 rows, sha256 f64832743d4918c4)",
+    "PRODUCT_MASTER: 26305 OFF products and 27 price-only products from DimProduct",
+    "PRODUCT_MASTER: 852 Mendeley candidates (P-MND-*), 40 synthetic demo records (P-SYN-*)",
+    "NUTRITION_FACTS: 105198 OFF rows (per 100 g/ml as exported) + 10224 Mendeley rows (original per-serving value kept; per-100 g = value \u00d7 100 / serving size; no g\u2194ml conversion)",
+    "PRODUCT_CLAIMS: 39 rule-engine claim assessments from the local database (1 not in the OFF snapshot, left out) + 15462 OFF label tags (not assessed)",
+    "PRODUCT_MATCHING: 220 Mendeley\u2192OFF candidates (similarity \u2265 0.80); 68 probable (\u2265 0.90); none classified exact (no barcodes)"
+  ]
+}

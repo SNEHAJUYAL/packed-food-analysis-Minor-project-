@@ -170,4 +170,4 @@ until the rule is final, so the report shows "not simulated".
 * Category is assigned by keywords or OFF tags; five categories only.
 * Ingredient dictionary and INS list are seed lists awaiting verification.
 * OFF data is crowdsourced; 0 of the 466 seeded records are complete.
-* Agreement with Nutri-Score (ρ = 0.76, n = 339) is not accuracy.
+* Agreement with Nutri-Score (ρ = 0.74, n = 1,712; evaluation v1) is not accuracy.

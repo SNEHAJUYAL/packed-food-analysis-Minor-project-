@@ -23,3 +23,18 @@ demo, because the FSSAI front-of-pack rule is still a draft.
 
 Raw downloads (`data/raw/`), cached pages (`data/cache/`), label photographs and any `.env` file are
 git-ignored. No personal data is collected.
+
+## Shop product pages: intended behaviour (decided 20 Nov 2026)
+
+"Analyse" reads a shop product page (Blinkit, Zepto, Swiggy Instamart, BigBasket, Flipkart Minutes, Amazon,
+JioMart or any other public shop) **only when a user submits that one URL**, as a single user-submitted page:
+
+* one request for the submitted page, after the SSRF checks (public addresses only, standard ports, each
+  redirect re-checked), with robots.txt honoured, a time and size limit and per-host pacing;
+* no crawling, no following of listing or search pages, no bulk or scheduled collection;
+* no bypassing of CAPTCHAs, logins, anti-bot blocks or HTTP 403 refusals; a refusal is not retried;
+* when the site refuses or nothing usable is extracted, the user is asked to upload a page saved from the
+  browser or screenshots of the pack, or to enter the details manually.
+
+"Preview candidate (not saved)" stays limited to registered, enabled sources (Open Food Facts). The test
+`tests/test_api_db.py::test_analyze_url_reads_one_shop_page_on_request_and_falls_back_to_upload` pins this.

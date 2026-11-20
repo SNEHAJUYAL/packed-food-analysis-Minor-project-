@@ -1,0 +1,24 @@
+product,grade,score,nutrients_known,ingredients,minerals_vitamins,photo,shops_with_prices,price_history_points,cheapest,healthier_alternative,complete,report_link,search_text
+Kellogg's corn flakes original,B,79,10,7,1,yes,5,5,Amazon ₹175,Bagrrys White Oats,yes,http://localhost:3000/products/582,Kellogg's corn flakes original
+Maggi Noodles Masala 70Grm Pc,C,67,10,26,2,yes,5,5,Mystore ₹13,Instant noodles,yes,http://localhost:3000/products/576,Maggi Noodles Masala 70Grm Pc
+Maggi rich tomato sauce,C,64,7,18,0,yes,5,5,Digihaat ₹132,Instant noodles,yes,http://localhost:3000/products/586,Maggi rich tomato sauce
+Mondelez India Tang Orange Drink Powder,D,45,7,11,3,yes,5,5,Digihaat ₹135,Vahdam Matcha Green Tea,yes,http://localhost:3000/products/571,Mondelez India Tang Orange Drink Powder
+PepsiCo India Quaker Oats,A,99,10,1,5,yes,5,5,CityMall ₹75,Bagrrys White Oats,yes,http://localhost:3000/products/583,PepsiCo India Quaker Oats
+Crax Peri Peri Ragi Chips,C,69,10,4,0,yes,3,7,Swiggy Instamart ₹38,classic salted chips,yes,http://localhost:3000/products/550,Crax Peri Peri Ragi Chips
+Hindustan Unilever Boost Health Drink,C,55,7,14,15,yes,2,2,Apollo247 ₹264,3 Roses,yes,http://localhost:3000/products/575,Hindustan Unilever Boost Health Drink
+britannnia Britannia Nutrichoice Digestive,B,75,9,13,0,yes,2,2,Zepto ₹56,Digestvie nutri choice,yes,http://localhost:3000/products/124,britannnia Britannia Nutrichoice Digestive
+Danone Protinex Original,D,49,8,8,8,yes,1,1,Apollo247 ₹631.8,Glucon-D Regular,yes,http://localhost:3000/products/574,Danone Protinex Original
+Haldiram's Haldiram aloo bhujia,C,69,10,21,1,yes,1,1,BigBasket ₹109,classic salted chips,yes,http://localhost:3000/products/581,Haldiram's Haldiram aloo bhujia
+ITC Limied B Natural Mixed fruit 1ltr tpk,D,53,8,14,0,yes,1,1,Zepto ₹77,Sample Drink G,yes,http://localhost:3000/products/227,ITC Limied B Natural Mixed fruit 1ltr tpk
+Sunfeast Dark Fantasy Choco Fills,D,48,9,14,1,yes,1,1,StarQuik ₹99,Digestvie nutri choice,yes,http://localhost:3000/products/578,Sunfeast Dark Fantasy Choco Fills
+Bagrrys India Bagrrys White Oats,A,100,10,1,1,yes,5,5,DMart ₹161,,no,http://localhost:3000/products/584,Bagrrys India Bagrrys White Oats
+Dabur Real Fruit Power Mixed Fruit,B,75,9,14,1,yes,5,5,JioMart ₹75,,no,http://localhost:3000/products/569,Dabur Real Fruit Power Mixed Fruit
+HERSHEY'S SYRUP,C,68,10,8,1,yes,5,5,Dizcover ₹172,,no,http://localhost:3000/products/587,HERSHEY'S SYRUP
+Parle-G Parle G,D,42,8,0,0,yes,5,5,Apna Mart ₹68,Digestvie nutri choice,no,http://localhost:3000/products/577,Parle-G Parle G
+Amul Salted Butter,C,67,9,3,2,yes,1,2,Zepto ₹66,,no,http://localhost:3000/products/562,Amul Salted Butter
+Chheda's Masala Banana Chips,C,63,10,0,5,yes,1,2,Zepto ₹81,Digestvie nutri choice,no,http://localhost:3000/products/556,Chheda's Masala Banana Chips
+Dr. Oetker Funfoods Veg Mayonnaise,C,62,9,9,1,yes,1,1,Swiggy Instamart ₹95,,no,http://localhost:3000/products/588,Dr. Oetker Funfoods Veg Mayonnaise
+Kellogg's Chocos,B,77,8,0,0,yes,1,1,Swiggy Instamart ₹210,Bagrrys White Oats,no,http://localhost:3000/products/188,Kellogg's Chocos
+Modern Kitchen Spicy Murukku,B,77,8,6,0,yes,1,2,Zepto ₹62,,no,http://localhost:3000/products/567,Modern Kitchen Spicy Murukku
+Mondelez India Oreo Original,C,60,9,11,0,yes,1,1,Bajarhaat ₹30,,no,http://localhost:3000/products/580,Mondelez India Oreo Original
+Nestle KitKat 4 Fingers,C,65,9,13,0,yes,1,2,Zepto ₹30,,no,http://localhost:3000/products/559,Nestle KitKat 4 Fingers

@@ -17,7 +17,7 @@ when the product came from one.
 > upload with user corrections, and manual entry. Product URLs pass a central source-authorization registry
 > first; Open Food Facts is the only enabled external product source. **No machine-learning model has been
 > trained**: scoring is rule-based and explainable, similarity is TF-IDF + kNN, photos use Tesseract OCR
-> ([docs/AI_ML_METHODOLOGY.md](docs/AI_ML_METHODOLOGY.md)). Tests on 16 Nov 2026: 242 Python and 47 frontend
+> ([docs/AI_ML_METHODOLOGY.md](docs/AI_ML_METHODOLOGY.md)). Tests on 20 Nov 2026: 266 Python and 51 frontend
 > tests passed, TypeScript and ESLint clean. Earlier status (17 Oct 2026): URL-first V1 with photo and saved-page upload. Consumer decision support, not a
 > medical or clinical score. Photos are read offline with free Tesseract OCR (`brew install tesseract`),
 > or by Claude's vision model when `ANTHROPIC_API_KEY` is set (then values are kept only if they appear in

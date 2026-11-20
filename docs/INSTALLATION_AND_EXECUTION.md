@@ -114,7 +114,7 @@ Open <http://localhost:3000>.
 
 ## 8. Tests
 
-Python tests ✓ (242 passed):
+Python tests ✓ (266 passed on 20 Nov 2026):
 
 ```bash
 ./run.sh test

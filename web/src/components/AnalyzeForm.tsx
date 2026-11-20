@@ -99,9 +99,26 @@ function messageFor(error: ApiError): string {
   return error.message;
 }
 
-function OfflineFallbackLinks() {
+/** A readable product name from a shop link, e.g. /prn/crax-peri-peri-ragi-chips/prid/1 -> "crax peri peri ragi chips". */
+export function nameFromUrl(raw: string): string {
+  try {
+    const parts = new URL(raw).pathname.split("/").filter((p) => /[a-z]/i.test(p) && p.includes("-"));
+    const best = parts.sort((a, b) => b.length - a.length)[0] ?? "";
+    return decodeURIComponent(best).replace(/\.(html?|php)$/i, "").replace(/[-_]+/g, " ").trim().slice(0, 80);
+  } catch {
+    return "";
+  }
+}
+
+function OfflineFallbackLinks({ url = "" }: { url?: string }) {
+  const name = nameFromUrl(url);
   return (
     <div className="mt-3 flex flex-wrap gap-2 text-sm">
+      {name ? (
+        <a className={`${buttonClass.primary} !py-2`} href={`/analyze?q=${encodeURIComponent(name)}#search`}>
+          Get a direct answer for “{name}”
+        </a>
+      ) : null}
       <a className={`${buttonClass.secondary} !py-2`} href="#saved-page-upload">Upload saved product page</a>
       <a className={`${buttonClass.secondary} !py-2`} href="#packaging-image-upload">Upload product packaging images</a>
       <a className={`${buttonClass.secondary} !py-2`} href="#manual-entry-form">Enter product details manually</a>
@@ -423,11 +440,11 @@ export function AnalyzeForm({
             SERVICE_DOWN.has(apiError.code) ? "The analysis service is not available" : "The page could not be analysed"}
           message={messageFor(apiError)}
           code={apiError.code}
-          action={SOURCE_MESSAGES[apiError.code] ? <OfflineFallbackLinks /> : undefined}
+          action={SOURCE_MESSAGES[apiError.code] || apiError.code === "product_extraction_failed" ? <OfflineFallbackLinks url={url} /> : undefined}
         />
       ) : null}
       {candidateError ? <ErrorState title="Candidate preview unavailable" message={messageFor(candidateError)} code={candidateError.code}
-        action={SOURCE_MESSAGES[candidateError.code] ? <OfflineFallbackLinks /> : undefined} /> : null}
+        action={SOURCE_MESSAGES[candidateError.code] ? <OfflineFallbackLinks url={url} /> : undefined} /> : null}
       {candidate ? <CandidatePreview result={candidate} /> : null}
     </div>
   );

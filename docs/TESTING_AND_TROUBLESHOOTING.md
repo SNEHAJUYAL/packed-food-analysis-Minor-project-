@@ -4,7 +4,7 @@
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Python tests (SQLite) | `./run.sh test` (run as `python -m pytest -q` with `PYTHONPATH=src`) | **242 passed** in 11.4 s, including both XLSX-dependent modules |
+| Python tests (SQLite) | `./run.sh test` (run as `python -m pytest -q` with `PYTHONPATH=src`) | **266 passed** in 5.6 s on 20 Nov 2026, including both XLSX-dependent modules |
 | Frontend tests | `./run.sh test-web` (Vitest + Testing Library) | **47 passed**, 7 files |
 | TypeScript | `cd web && npx tsc --noEmit` | exit 0 |
 | ESLint | `cd web && npm run lint` | exit 0 |
@@ -28,7 +28,7 @@ Vercel deployment, the live retailer audit (`python -m evaluation.retailer_audit
 
 Earlier task reports gave 100 / 74 / 96 focused backend tests and 44 / 47 frontend tests for the
 2A-6.x tasks, and 208 broader Python tests with two XLSX modules excluded. Those were subsets; the full
-suite now has 242 tests across 22 files and the frontend 47 across 7 files.
+suite now has 266 tests across 24 files and the frontend 51 across 8 files (20 Nov 2026).
 
 ## 2. Test inventory
 

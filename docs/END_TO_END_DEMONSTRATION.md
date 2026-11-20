@@ -75,7 +75,7 @@ cannot be scored.
 ## Step 8. Methodology and evaluation
 
 Open `/methodology`: weights, thresholds with sources, claim rules. Then summarise the evidence from
-`reports/evaluation_results.json`: Spearman 0.76 agreement with Nutri-Score on 339 OFF products (not
+`reports/fdi_eval_results.md`: Spearman 0.74 agreement with Nutri-Score on 1,712 OFF products (not
 accuracy), claim rules 22/22 on hand-worked cases, ingredient classes 53/53 on 57 phrases, extraction
 recall 0.81 on 4 synthetic pages, OCR measured only on a rendered image.
 

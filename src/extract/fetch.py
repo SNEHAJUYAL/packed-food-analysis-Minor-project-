@@ -166,7 +166,9 @@ def safe_get(url: str, client: Optional[httpx.Client] = None, accept_html_only: 
              allowed_hosts: set[str] | frozenset[str] | None = None) -> tuple[str, str]:
     """GET with per-hop validation, timeout and size limit. Returns (final_url, text)."""
     own = client is None
-    client = client or httpx.Client(timeout=TIMEOUT, follow_redirects=False,
+    # trust_env=False: never route a user-supplied URL through HTTP(S)_PROXY settings, which would make the
+    # destination checks above meaningless.
+    client = client or httpx.Client(timeout=TIMEOUT, follow_redirects=False, trust_env=False,
                                     headers={"User-Agent": USER_AGENT, "Accept-Language": "en-IN,en;q=0.9"})
     try:
         current = url

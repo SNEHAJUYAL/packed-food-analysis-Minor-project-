@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import re
 from typing import Optional
 
@@ -125,6 +126,8 @@ def extras(row: ProductRow) -> dict:
     ev = row.field_evidence or {}
     return {"micronutrients": ev.get("micronutrients") or {},
             "image_url": (ev.get("image_url") or {}).get("value"),
+            "image_local": (ev.get("image_local") or {}).get("value"),
+            "image_source": (ev.get("image_local") or ev.get("image_url") or {}).get("source"),
             "off_nutriscore_grade": (ev.get("off_nutriscore_grade") or {}).get("value"),
             "price_observation_count": len(row.prices)}
 
@@ -287,6 +290,10 @@ def analyze_upload(s: Session, data: bytes, filename: str, content_type: Optiona
             raise UploadError(413, "too_large", "Images must be 8 MB or smaller.")
         use_claude = client is not None or label_image.available_for_images()
         if not use_claude and not label_ocr.available():
+            if os.environ.get("VERCEL"):  # the hosted API has no Tesseract program (see api/requirements.txt)
+                raise UploadError(503, "photo_reader_missing",
+                                  "Photo reading is not available on the hosted site. Upload a page saved from "
+                                  "the browser, or enter the product details manually.")
             raise UploadError(503, "photo_reader_missing",
                               "Reading photos needs the free Tesseract OCR program (on a Mac: brew install "
                               "tesseract, then restart the API), or an Anthropic API key in .env. "

@@ -101,7 +101,7 @@ small and team-labelled, so these are checks that the code behaves as designed, 
 | Ingredient classification | 57 team-labelled phrases | 53/53 classes correct, 4/4 uncertain flagged |
 | Claim status | 22 hand-worked FSSAI cases | status accuracy 1.0 |
 | Product matching | 90 perturbed queries on 40 synthetic names | 0.989 correct |
-| Agreement with Nutri-Score | 339 OFF India products with an OFF Nutri-Score grade and a computable nutrition score | Spearman ρ = 0.763 (95 % CI 0.707–0.808), Kendall τb = 0.63. Nutri-Score is computed from the same nutrients, so this is agreement with a reference scheme, not accuracy ([nutriscore_comparison.md](nutriscore_comparison.md)) |
+| Agreement with Nutri-Score | 1,712 OFF products in the five categories with an OFF Nutri-Score grade and a computable nutrition score (evaluation v1, 18 Nov 2026; the earlier 339-product pilot gave ρ = 0.76) | Spearman ρ = 0.737 (95 % CI 0.712–0.761), Kendall τb = 0.61; same grade 61 %, balanced accuracy 43 % ([../reports/fdi_eval_results.md](../reports/fdi_eval_results.md)). Nutri-Score is computed from the same nutrients, so this is agreement with a reference scheme, not accuracy ([nutriscore_comparison.md](nutriscore_comparison.md)) |
 | Weight robustness | 40 synthetic records, ±20 % on each weight | mean absolute score change 0.6–1.3 points |
 | OCR harness | 1 rendered label | CER 0.0081 |
 | Expert ranking, recommendation relevance | — | not run |
@@ -124,5 +124,5 @@ products checked against packs; the pack-check sheet for 150 + 50 reserve produc
 
 * Say "rule-based, explainable scoring" and "TF-IDF similarity", not "trained ML model".
 * Say "OCR with Tesseract" and "optional LLM-assisted extraction with verbatim grounding".
-* Say "agreement with Nutri-Score ρ = 0.76 on 339 OFF products", not "76 % accuracy".
-* Say "photo-reading accuracy has not been measured".
+* Say "agreement with Nutri-Score ρ = 0.74 on 1,712 OFF products", not "74 % accuracy".
+* Say "photo reading with Tesseract got 1 % of nutrient fields right on 57 real pack photos" (reports/fdi_eval_results.md).

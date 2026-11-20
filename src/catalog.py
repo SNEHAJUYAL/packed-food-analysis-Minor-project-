@@ -258,13 +258,15 @@ def store_off_record(s: Session, p: dict) -> ProductRow:
                                      note="image reference only; not downloaded or checked")
     if p.get("last_modified_t"):
         product.collected_at = datetime.fromtimestamp(int(p["last_modified_t"]), timezone.utc).isoformat()
+    existing = s.scalar(select(ProductRow).where(ProductRow.external_product_id == f"off:{code}"))
+    kept = {k: v for k, v in ((existing.field_evidence or {}) if existing else {}).items() if k in ("image_local",)}
     row = repo.save_product(
         s, product, source_type="open_food_facts", external_id=f"off:{code}", barcode=code,
         extraction_method="off-api",
         extraction_log=[{"step": "open-food-facts-api", "outcome": "ok",
                          "detail": f"product {code} fetched from the Open Food Facts API (ODbL), crowdsourced "
                                    "reference data; values are not checked against the pack"}])
-    ev = dict(row.field_evidence or {})
+    ev = {**dict(row.field_evidence or {}), **kept}  # a re-import keeps the downloaded photo
     ev["micronutrients"] = micronutrients_from(p.get("nutriments") or {})
     if p.get("nutriscore_grade"):
         ev["off_nutriscore_grade"] = {"value": p["nutriscore_grade"], "label": "declared",
