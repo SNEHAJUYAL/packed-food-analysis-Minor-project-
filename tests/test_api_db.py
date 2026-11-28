@@ -103,6 +103,20 @@ def test_health_and_reference(client):
     assert len(m["claim_statuses"]) == 4
 
 
+def test_analyze_url_cleans_tracking_params_and_classifies_match(client):
+    r = client.post("/api/analyze-url", json={
+        "url": "https://shop.example/cereal_jsonld?utm_source=news&gclid=abc"})
+    assert r.status_code == 200, r.text
+    d = r.json()
+    steps = {s["step"]: s for s in d["extraction_log"]}
+    assert "canonicalize-url" in steps  # tracking params were present, so the step appears
+    off = steps["open-food-facts-match"]
+    assert off["outcome"] in ("probable", "different_variant", "alternative", "no match")
+    if off["outcome"] != "no match":
+        assert off["outcome"] != "exact"  # a URL product has no barcode, so never exact
+        assert d["extras"]["off_match"]["classification"] == off["outcome"]
+
+
 def test_analyze_url_stores_traceable_record(client, engine):
     r = client.post("/api/analyze-url", json={"url": "https://shop.example/cereal_jsonld"})
     assert r.status_code == 200, r.text

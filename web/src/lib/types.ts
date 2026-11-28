@@ -612,3 +612,49 @@ export interface AiEstimate {
   provider?: string | null;
   web_sources?: { title: string; url: string }[];
 }
+
+/* ------------------------------------------------------------------ optional AI layer */
+
+interface AiMeta {
+  available: boolean;
+  message?: string;
+  provider?: string;
+  model?: string;
+  cached?: boolean;
+  generated_at?: string;
+  label?: string;
+}
+
+export interface AiExplanation extends AiMeta {
+  summary?: string;
+  ingredient_notes?: { ingredient: string; note: string }[];
+  caution_for?: { group: string; reason: string }[];
+  claim_notes?: { claim: string; comment: string }[];
+  tips?: string[];
+  dropped_unsupported?: number;
+}
+
+export interface LocalSuggestion {
+  name: string | null;
+  brand: string | null;
+  why: string | null;
+  verified: boolean;
+  product_id: number | null;
+  matched_name?: string;
+  grade: Grade | null;
+  overall: number | null;
+  better_than_current: boolean | null;
+  found_via: string | null;
+}
+
+export interface LocalAlternatives extends AiMeta {
+  region?: string;
+  concerns?: string[];
+  web_sources?: { title: string; url: string }[];
+  suggestions?: LocalSuggestion[];
+}
+
+export interface RegionsResult {
+  regions: string[];
+  ai: { explanation: boolean; local_alternatives: boolean; models: string[]; groq_fallback: boolean };
+}

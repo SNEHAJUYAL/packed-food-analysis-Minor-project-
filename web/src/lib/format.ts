@@ -106,9 +106,33 @@ export function parseIds(raw: string | null | undefined): number[] {
 
 /** Colour for a 0–100 score (shared by server and client components). */
 export function scoreColor(score: number | null | undefined): string {
-  if (score === null || score === undefined) return "#cdd3ca";
-  if (score >= 70) return "#234b39";
+  if (score === null || score === undefined) return "#d2cfc4";
+  if (score >= 70) return "#163d2b";
   if (score >= 50) return "#6f9a63";
   if (score >= 35) return "#e9a65b";
   return "#d96b63";
 }
+
+/** Days since an ISO date (null when unknown or unparsable). */
+export function ageInDays(iso: string | null | undefined, now: number = Date.now()): number | null {
+  if (!iso) return null;
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return null;
+  return Math.max(0, Math.floor((now - t) / 86_400_000));
+}
+
+/** "today", "3 days ago", "2 months ago": short freshness wording for an observation. */
+export function freshness(iso: string | null | undefined, now: number = Date.now()): string {
+  const d = ageInDays(iso, now);
+  if (d === null) return "date unknown";
+  if (d === 0) return "today";
+  if (d === 1) return "yesterday";
+  if (d < 31) return `${d} days ago`;
+  const m = Math.round(d / 30);
+  if (m < 12) return `${m} month${m === 1 ? "" : "s"} ago`;
+  const y = Math.round(d / 365);
+  return `${y} year${y === 1 ? "" : "s"} ago`;
+}
+
+/** Prices older than this are shown, but never used to call a shop the cheapest. */
+export const PRICE_FRESH_DAYS = 30;

@@ -5,14 +5,13 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   IconBook, IconChart, IconChevronLeft, IconChevronRight, IconClose, IconColumns, IconDashboard, IconGrid,
-  IconLeaf, IconMenu, IconScan,
+  IconHome, IconLeaf, IconMenu, IconScan, IconUser,
 } from "./icons";
 import { BrandMark } from "./Brand";
-import { SiteFooter } from "./SiteFooter";
-import { SiteHeader } from "./SiteHeader";
 import { api } from "@/lib/api";
 
 export const APP_NAV = [
+  { href: "/", label: "Home", icon: IconHome },
   { href: "/dashboard", label: "Dashboard", icon: IconDashboard },
   { href: "/analyze", label: "Analyze Product", icon: IconScan },
   { href: "/products", label: "Product Explorer", icon: IconGrid },
@@ -20,12 +19,22 @@ export const APP_NAV = [
   { href: "/alternatives", label: "Alternatives", icon: IconLeaf },
   { href: "/insights", label: "Insights & Analytics", icon: IconChart },
   { href: "/methodology", label: "Methodology", icon: IconBook },
+  { href: "/profile", label: "Profile", icon: IconUser },
+] as const;
+
+/** Mobile bottom bar: the four consumer destinations. Everything else stays one tap away under "More". */
+export const BOTTOM_NAV = [
+  { href: "/", label: "Home", icon: IconHome },
+  { href: "/analyze", label: "Scan", icon: IconScan },
+  { href: "/compare", label: "Compare", icon: IconColumns },
+  { href: "/profile", label: "Profile", icon: IconUser },
 ] as const;
 
 /** Which nav item a path belongs to. Alternatives pages live under /products/{id}/alternatives. */
 export function activeNav(pathname: string): string | null {
   if (/^\/products\/[^/]+\/alternatives/.test(pathname)) return "/alternatives";
-  const hit = APP_NAV.find((n) => pathname === n.href || pathname.startsWith(`${n.href}/`));
+  if (pathname === "/") return "/";
+  const hit = APP_NAV.find((n) => n.href !== "/" && (pathname === n.href || pathname.startsWith(`${n.href}/`)));
   return hit?.href ?? null;
 }
 
@@ -74,6 +83,51 @@ function NavList({ pathname, compact, onNavigate }: { pathname: string; compact:
         );
       })}
     </ul>
+  );
+}
+
+function BottomNav({ pathname, onMore, moreOpen }: { pathname: string; onMore: () => void; moreOpen: boolean }) {
+  const active = activeNav(pathname);
+  const inBar = BOTTOM_NAV.some((n) => n.href === active);
+  return (
+    <nav
+      aria-label="Primary"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+    >
+      <ul className="mx-auto grid max-w-lg grid-cols-5">
+        {BOTTOM_NAV.map(({ href, label, icon: Icon }) => {
+          const on = active === href;
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={on ? "page" : undefined}
+                className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${on ? "text-forest" : "text-muted hover:text-ink"}`}
+              >
+                <span className={`flex h-8 w-12 items-center justify-center rounded-full transition ${on ? "bg-brand-100" : ""}`}>
+                  <Icon className="h-5 w-5" />
+                </span>
+                {label}
+              </Link>
+            </li>
+          );
+        })}
+        <li>
+          <button
+            type="button"
+            onClick={onMore}
+            aria-expanded={moreOpen}
+            aria-controls="mobile-drawer"
+            className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${!inBar && active ? "text-forest" : "text-muted hover:text-ink"}`}
+          >
+            <span className={`flex h-8 w-12 items-center justify-center rounded-full ${!inBar && active ? "bg-brand-100" : ""}`}>
+              <IconMenu className="h-5 w-5" />
+            </span>
+            More
+          </button>
+        </li>
+      </ul>
+    </nav>
   );
 }
 
@@ -154,7 +208,7 @@ function AppLayout({ children, pathname }: { children: ReactNode; pathname: stri
       </aside>
 
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-white/90 px-4 backdrop-blur lg:hidden">
+      <div className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line/80 bg-canvas/90 px-4 backdrop-blur lg:hidden">
         <Link href="/" aria-label="Food Intelligence home"><BrandMark /></Link>
         <button
           type="button"
@@ -162,7 +216,7 @@ function AppLayout({ children, pathname }: { children: ReactNode; pathname: stri
           aria-label="Open navigation"
           aria-expanded={drawer}
           aria-controls="mobile-drawer"
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-line text-ink"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink"
         >
           <IconMenu />
         </button>
@@ -171,7 +225,8 @@ function AppLayout({ children, pathname }: { children: ReactNode; pathname: stri
       {drawer ? (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <button type="button" aria-label="Close navigation" className="absolute inset-0 bg-deep/40" onClick={() => setDrawer(false)} />
-          <div id="mobile-drawer" className="animate-fade-up absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-deep px-3 py-5">
+          <div id="mobile-drawer" className="animate-sheet-up absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-[28px] bg-deep px-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3">
+            <span aria-hidden="true" className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25" />
             <div className="mb-6 flex items-center justify-between px-1.5">
               <BrandMark inverted />
               <button type="button" onClick={() => setDrawer(false)} aria-label="Close navigation" className="flex h-11 w-11 items-center justify-center rounded-xl text-sage hover:bg-white/10">
@@ -186,31 +241,23 @@ function AppLayout({ children, pathname }: { children: ReactNode; pathname: stri
         </div>
       ) : null}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
         <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
           {children}
         </main>
-        <footer className="border-t border-line px-4 py-5 text-xs text-muted sm:px-6 lg:px-10">
+        <footer className="pb-bottom-nav border-t border-line px-4 py-5 text-xs text-muted sm:px-6 lg:px-10">
           <p className="mx-auto max-w-7xl">
             Consumer decision-support, not a medical or clinical assessment. Product data from user-submitted pages, uploads
             and Open Food Facts (ODbL). <Link href="/methodology" className="underline hover:text-forest">Methodology and limitations</Link>
           </p>
         </footer>
       </div>
+      <BottomNav pathname={pathname} onMore={() => setDrawer(true)} moreOpen={drawer} />
     </div>
   );
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "/";
-  if (pathname === "/") {
-    return (
-      <div className="flex min-h-screen flex-col">
-        <SiteHeader />
-        <main id="main" className="flex-1">{children}</main>
-        <SiteFooter />
-      </div>
-    );
-  }
   return <AppLayout pathname={pathname}>{children}</AppLayout>;
 }

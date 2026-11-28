@@ -16,7 +16,8 @@ from urllib.parse import urlparse
 from core.config import read_csv
 from core.schema import NUTRIENTS, Evidence, EvidenceLabel, Product
 from normalise.ingredients import normalise_ingredients
-from normalise.units import nutrient_to_unit, parse_pack_size, parse_quantity, salt_g_to_sodium_mg, to_base
+from normalise.units import (nutrient_to_unit, parse_number, parse_pack_size, parse_quantity, salt_g_to_sodium_mg,
+                             to_base)
 
 CONFLICT_TOLERANCE = 0.02
 _TRAILING_SIZE_RE = re.compile(r"[\s,|\-–(]*\d+(?:\.\d+)?\s*(?:x\s*\d+(?:\.\d+)?\s*)?(?:g|gm|gms|grams?|kg|ml|l|ltr|litres?)\)?\s*$",
@@ -45,18 +46,39 @@ def _basis(text: Optional[str]) -> tuple[Optional[str], Optional[float]]:
     return ("per_100ml" if unit == "ml" else "per_100g"), amount
 
 
+_NEGATIVE_RE = re.compile(r"^\s*[-−–]\s*\d")
+_UPPER_BOUND_RE = re.compile(r"^\s*(?:<|≤|<=|less than|below|under)\s*", re.IGNORECASE)
+# Physical upper limits per 100 g or 100 ml. A value above them is a typing or extraction error, not food:
+# 100 g of anything cannot hold more than 100 g of one nutrient (150 g per 100 ml allows dense syrups), no food
+# has more than 900 kcal per 100 g (pure fat), and pure salt is about 39,300 mg sodium per 100 g.
+PLAUSIBLE_MAX = {"g": {"per_100g": 100.0, "per_100ml": 150.0}, "kcal": 900.0, "mg": 40000.0}
+
+
 def _nutrient_value(key: str, raw: str) -> Optional[float]:
-    """Parse "28 g", "400mg", "410 kcal", "1720 kJ" into the schema unit."""
+    """Parse "28 g", "400mg", "410 kcal", "1720 kJ", "1,200 mg" into the schema unit.
+
+    A negative value is not a nutrient amount and returns None (see ``_nutrition_from`` for the note).
+    "<0.5 g" returns its bound, 0.5; the caller notes that it is an upper bound.
+    """
+    if raw is None or _NEGATIVE_RE.match(str(raw)):
+        return None
+    text = _UPPER_BOUND_RE.sub("", str(raw))
     target = "g" if key == "salt" else NUTRIENTS[key]
-    q = parse_quantity(raw)
+    q = parse_quantity(text)
     if q:
         return nutrient_to_unit(q[0], q[1], target)
-    m = re.search(r"\d+(?:[.,]\d+)?", str(raw))
-    if not m:
+    n = parse_number(text)
+    if n is None:
         return None
     # A bare number is read in the schema unit only for g and kcal; a bare sodium
     # figure could be mg or g, so it stays unknown.
-    return float(m.group(0).replace(",", ".")) if target in ("g", "kcal") else None
+    return n if target in ("g", "kcal") else None
+
+
+def _plausible_max(key: str, basis: Optional[str]) -> Optional[float]:
+    unit = "g" if key == "salt" else NUTRIENTS.get(key)
+    limit = PLAUSIBLE_MAX.get(unit)
+    return limit.get(basis or "per_100g") if isinstance(limit, dict) else limit
 
 
 def categorise(*texts: Optional[str]) -> Optional[str]:
@@ -87,12 +109,24 @@ def _nutrition_from(ex: dict) -> tuple[Optional[str], dict[str, float], list[str
         return None, {}, notes
     values: dict[str, float] = {}
     for key, raw in ex["nutrition"].items():
+        if raw is not None and _NEGATIVE_RE.match(str(raw)):
+            notes.append(f"{ex['source']}: {key} '{raw}' is negative, which is not possible; value not used.")
+            continue
         v = _nutrient_value(key, raw)
         if v is None:
             notes.append(f"{ex['source']}: could not parse {key} '{raw}'.")
             continue
         if amount and abs(amount - 100.0) > 1e-9:
             v = v * 100.0 / amount
+        limit = _plausible_max(key, basis)
+        if limit is not None and v > limit:
+            unit = "g" if key == "salt" else NUTRIENTS[key]
+            per = "100 ml" if basis == "per_100ml" else "100 g"
+            notes.append(f"{ex['source']}: {key} '{raw}' gives {v:g} {unit} per {per}, which is not physically "
+                         f"possible (limit {limit:g}); value not used.")
+            continue
+        if _UPPER_BOUND_RE.match(str(raw)):
+            notes.append(f"{ex['source']}: {key} '{raw}' is an upper bound; stored as {v:g}, the most it can be.")
         values[key] = v
     if "salt" in values:
         salt = values.pop("salt")

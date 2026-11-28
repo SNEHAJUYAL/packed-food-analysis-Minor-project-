@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AnalysisStatusBadge, GradeBadge, SyntheticBadge } from "./badges";
+import { AnalysisStatusBadge, GradeBadge, SyntheticBadge, TrustLabel } from "./badges";
+import { sourceTrust } from "@/lib/labels";
 import { IconColumns, IconSearch } from "./icons";
 import { EmptyState, ErrorState, LoadingState, buttonClass, inputClass, scoreColor } from "./ui";
 import { api } from "@/lib/api";
@@ -61,7 +62,7 @@ export function ProductRow({
 }) {
   const unit = p.pack_unit ?? "g/ml";
   return (
-    <li className={`group relative flex items-start gap-3 rounded-[var(--radius-card)] border bg-white p-4 transition hover:shadow-[var(--shadow-card)] ${selected ? "border-forest ring-1 ring-forest" : "border-line hover:border-brand-300"}`}>
+    <li className={`group relative flex items-start gap-3 rounded-[var(--radius-card)] border bg-surface p-4 transition hover:shadow-[var(--shadow-card)] ${selected ? "border-forest ring-1 ring-forest" : "border-line hover:border-brand-300"}`}>
       {onToggle ? (
         <input
           type="checkbox"
@@ -93,7 +94,7 @@ export function ProductRow({
           </p>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-600">
-          {p.is_synthetic ? <SyntheticBadge /> : null}
+          {p.is_synthetic ? <SyntheticBadge /> : <TrustLabel level={sourceTrust({ source_type: p.source_type })} />}
           <AnalysisStatusBadge status={p.status} />
           <span>Pack {p.pack_size !== null ? `${formatNumber(p.pack_size)} ${p.pack_unit ?? ""}` : "not found"}</span>
           <span>{formatInr(p.price_per_100)} per 100 {unit}</span>

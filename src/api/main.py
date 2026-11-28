@@ -12,10 +12,11 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request,
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import OperationalError
 
 import catalog
+import extension_intake
 import services
 from core.config import claim_rules, read_csv, scoring_config, thresholds
 from core.schema import CATEGORIES, NUTRIENTS
@@ -363,6 +364,53 @@ def post_price(product_id: int, req: PriceEntryRequest, s=Depends(db)) -> dict:
     return catalog.add_price(s, product_id, req.model_dump())
 
 
+# ------------------------------------------------------------------ browser extension
+
+class ExtensionFields(BaseModel):
+    """Only the visible product fields. Anything else (cookies, tokens, headers, account data) is rejected."""
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(..., min_length=1, max_length=200)
+    brand: Optional[str] = Field(None, max_length=200)
+    variant: Optional[str] = Field(None, max_length=200)
+    category: Optional[Category] = None
+    pack_size_text: Optional[str] = Field(None, max_length=50)
+    price_inr: Optional[float] = Field(None, gt=0, le=100000)
+    mrp_inr: Optional[float] = Field(None, gt=0, le=100000)
+    barcode: Optional[str] = Field(None, min_length=8, max_length=14, pattern=r"^\d+$")
+    nutrition_basis: Optional[Literal["per_100g", "per_100ml"]] = None
+    nutrition: dict[str, str] = Field(default_factory=dict, max_length=len(NUTRIENTS))
+    ingredients_text: Optional[str] = Field(None, max_length=20000)
+    image_url: Optional[str] = Field(None, max_length=2048, pattern=r"^https://")
+
+
+class ExtensionObservationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    page_url: str = Field(..., min_length=8, max_length=2048)
+    observed_at: Optional[datetime] = None
+    extension_version: Optional[str] = Field(None, max_length=20)
+    policy_version: Optional[str] = Field(None, max_length=20)
+    capture_mode: Literal["auto_fill", "user_entry"]
+    place: Optional[str] = Field(None, max_length=60, description="City or PIN code where the price was seen")
+    fields: ExtensionFields
+    field_origin: dict[str, Literal["page", "user"]] = Field(default_factory=dict, max_length=20)
+    user_confirmed: bool = False
+
+
+@app.get("/api/extension/site-policy", tags=["extension"])
+def extension_site_policy() -> dict:
+    """Per-site mode for the browser extension: auto_fill, user_entry or blocked."""
+    return extension_intake.site_policy()
+
+
+@app.post("/api/extension/observations", tags=["extension"], dependencies=[Depends(rate_limited)])
+def extension_observation(req: ExtensionObservationRequest, s=Depends(db)) -> dict:
+    """Store fields a user saw on a product page and approved in the extension; return the intelligence panel."""
+    try:
+        return extension_intake.record_observation(s, req.model_dump(), os.environ.get("WEB_APP_URL"))
+    except extension_intake.IntakeError as e:
+        raise error(e.status, e.code, e.message)
+
+
 @app.get("/api/health", response_model=Health, tags=["reference"])
 def health() -> dict:
     try:
@@ -451,6 +499,36 @@ def get_alternatives(product_id: int, preference: Literal["balanced", "nutrition
     if out is None:
         raise error(404, "not_found", f"No stored product with id {product_id}.")
     return out
+
+
+@app.get("/api/products/{product_id}/ai-explanation", tags=["ai"], dependencies=[Depends(rate_limited)])
+def get_ai_explanation(product_id: int, refresh: bool = False, s=Depends(db)) -> dict:
+    """Optional AI explanation of the stored analysis (Gemini, Groq fallback). Never changes the score."""
+    import ai_insights
+    out = ai_insights.explain(s, product_id, refresh=refresh)
+    if out is None:
+        raise error(404, "not_found", f"No stored product with id {product_id}.")
+    return out
+
+
+@app.get("/api/products/{product_id}/local-alternatives", tags=["ai"], dependencies=[Depends(rate_limited)])
+def get_local_alternatives(product_id: int, region: str = Query("India", max_length=60), refresh: bool = False,
+                           s=Depends(db)) -> dict:
+    """Products worth checking in an Indian state, found with Google Search grounding and scored here when found."""
+    import ai_insights
+    try:
+        out = ai_insights.local_alternatives(s, product_id, region, refresh=refresh)
+    except ValueError as e:
+        raise error(422, "validation_error", str(e))
+    if out is None:
+        raise error(404, "not_found", f"No stored product with id {product_id}.")
+    return out
+
+
+@app.get("/api/reference/regions", tags=["reference"])
+def regions() -> dict:
+    import ai_insights
+    return {"regions": list(ai_insights.REGIONS), "ai": ai_insights.status()}
 
 
 @app.get("/api/reference/categories", tags=["reference"])

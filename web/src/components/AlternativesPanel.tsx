@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { GradeBadge, SyntheticBadge } from "./badges";
-import { Badge, Card, EmptyState, ErrorState, ExternalLink, LoadingState, SectionHeading } from "./ui";
+import { FreshnessTag, GradeBadge, MatchBadge, SyntheticBadge } from "./badges";
+import { Badge, Card, EmptyState, ErrorState, ExternalLink, InfoTip, LoadingState, SectionHeading } from "./ui";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
-import { formatInr, formatNumber, formatTimestamp, hostOf, safeHref } from "@/lib/format";
+import { formatInr, formatNumber, hostOf, humanize, safeHref } from "@/lib/format";
 import { PREFERENCES } from "@/lib/labels";
 import type { Alternative, AlternativesResult, Preference } from "@/lib/types";
 
@@ -27,7 +27,7 @@ export function PreferenceSelector({ value, onChange }: { value: Preference; onC
           aria-checked={value === p.id}
           title={p.hint}
           onClick={() => onChange(p.id)}
-          className={`rounded-full px-3.5 py-2 text-sm font-medium ring-1 ring-inset transition ${
+          className={`min-h-10 rounded-full px-3.5 py-2 text-sm font-medium ring-1 ring-inset transition ${
             value === p.id ? "bg-forest text-white ring-forest" : "bg-white text-slate-700 ring-line hover:bg-brand-50 hover:ring-brand-300"
           }`}
         >
@@ -38,10 +38,22 @@ export function PreferenceSelector({ value, onChange }: { value: Preference; onC
   );
 }
 
-function AlternativeItem({ alt, sourceId }: { alt: Alternative; sourceId: number }) {
+/** How well documented the alternative's own label is, from its transparency score (not a health judgement). */
+function evidenceLevel(alt: Alternative): { title: string; meaning: string; tone: "green" | "blue" | "slate" | "violet" } {
+  if (alt.is_synthetic) return { title: "Demo data", meaning: "A synthetic demonstration record, not a real product on sale.", tone: "violet" };
+  const t = alt.transparency;
+  if (t === null || t === undefined) return { title: "Limited evidence", meaning: "Label completeness could not be scored for this product.", tone: "slate" };
+  if (t >= 70) return { title: "Well-documented label", meaning: `Transparency score ${t}/100: most core label fields were found.`, tone: "green" };
+  if (t >= 40) return { title: "Partly documented", meaning: `Transparency score ${t}/100: some core label fields are missing.`, tone: "blue" };
+  return { title: "Limited evidence", meaning: `Transparency score ${t}/100: many core label fields are missing.`, tone: "slate" };
+}
+
+function AlternativeItem({ alt, sourceId, category, sourceNutrition }: { alt: Alternative; sourceId: number; category?: string | null; sourceNutrition?: number | null }) {
   const href = safeHref(alt.source_url);
+  const ev = evidenceLevel(alt);
+  const diff = alt.nutrition != null && sourceNutrition != null ? alt.nutrition - sourceNutrition : null;
   return (
-    <li className="rounded-2xl border border-line p-4 transition hover:border-brand-300 hover:shadow-[var(--shadow-card)] sm:p-5">
+    <li className="rounded-[var(--radius-card)] border border-line bg-surface p-4 transition hover:border-brand-300 hover:shadow-[var(--shadow-card)] sm:p-5">
       <div className="flex items-start gap-3">
         <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-forest font-display text-xs font-bold text-white" aria-label={`Rank ${alt.rank}`}>
           {alt.rank}
@@ -49,6 +61,7 @@ function AlternativeItem({ alt, sourceId }: { alt: Alternative; sourceId: number
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
+              {category ? <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-500">{humanize(category)}</p> : null}
               <Link href={`/products/${alt.product_id}`} className="font-semibold text-ink hover:text-forest hover:underline">
                 {alt.name ?? `Product ${alt.product_id}`}
               </Link>
@@ -60,25 +73,48 @@ function AlternativeItem({ alt, sourceId }: { alt: Alternative; sourceId: number
               <span className="text-sm font-semibold text-ink">{alt.overall ?? "—"}</span>
             </div>
           </div>
-          <p className="mt-2 rounded-xl bg-brand-50/60 px-3 py-2 text-sm text-slate-700"><span className="font-semibold text-forest">Why: </span>{alt.rationale}</p>
-          {alt.matching_attributes?.length ? (
-            <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Matching attributes">
-              {alt.matching_attributes.map((m) => (
-                <Badge key={m} tone="teal">{m}</Badge>
-              ))}
+
+          <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="rounded-xl bg-slate-50/80 px-3 py-2">
+              <dt className="text-[11px] uppercase tracking-wider text-muted">Unit price</dt>
+              <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">{alt.price_per_100 != null ? `${formatInr(alt.price_per_100)} / 100` : "Not recorded"}</dd>
             </div>
-          ) : null}
-          <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
-            <div><dt className="inline">Nutrition </dt><dd className="inline font-medium">{alt.nutrition ?? "not scored"}</dd></div>
-            <div><dt className="inline">Transparency </dt><dd className="inline font-medium">{alt.transparency ?? "not scored"}</dd></div>
-            <div><dt className="inline">Price per 100 </dt><dd className="inline font-medium">{formatInr(alt.price_per_100)}</dd></div>
-            {alt.similarity !== null && alt.similarity !== undefined ? (
-              <div><dt className="inline">Similarity </dt><dd className="inline font-medium">{formatNumber(alt.similarity, 2)}</dd></div>
-            ) : null}
+            <div className="rounded-xl bg-slate-50/80 px-3 py-2">
+              <dt className="text-[11px] uppercase tracking-wider text-muted">Nutrition score</dt>
+              <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">
+                {alt.nutrition ?? "not scored"}
+                {diff !== null ? (
+                  <span className={`ml-1 text-xs font-medium ${diff > 0 ? "text-forest" : diff < 0 ? "text-[#7a4a12]" : "text-muted"}`}>
+                    {diff > 0 ? `+${formatNumber(diff)}` : diff < 0 ? `−${formatNumber(Math.abs(diff))}` : "same"} vs this
+                  </span>
+                ) : null}
+              </dd>
+            </div>
+            <div className="col-span-2 rounded-xl bg-slate-50/80 px-3 py-2 sm:col-span-1">
+              <dt className="text-[11px] uppercase tracking-wider text-muted">Transparency</dt>
+              <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">{alt.transparency ?? "not scored"}</dd>
+            </div>
           </dl>
-          <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
+
+          <p className="mt-3 rounded-xl bg-brand-50/70 px-3 py-2 text-sm text-slate-700"><span className="font-semibold text-forest">Why: </span>{alt.rationale}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <MatchBadge kind="alternative" />
+            <span className="inline-flex items-center gap-1">
+              <Badge tone={ev.tone}>{ev.title}</Badge>
+              <InfoTip label={`About "${ev.title}"`}>{ev.meaning}</InfoTip>
+            </span>
+            {alt.matching_attributes?.length ? (
+              <span className="flex flex-wrap gap-1.5" aria-label="Matching attributes">
+                {alt.matching_attributes.map((m) => (
+                  <Badge key={m} tone="teal">{m}</Badge>
+                ))}
+              </span>
+            ) : null}
+          </div>
+          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
             {href ? <ExternalLink href={href}>{hostOf(href)}</ExternalLink> : null}
-            {alt.collected_at ? <span>checked {formatTimestamp(alt.collected_at)}</span> : null}
+            {alt.collected_at ? <FreshnessTag iso={alt.collected_at} /> : null}
+            {alt.similarity !== null && alt.similarity !== undefined ? <span>Similarity {formatNumber(alt.similarity, 2)}</span> : null}
             <Link href={`/compare?ids=${sourceId},${alt.product_id}`} className="font-medium text-forest hover:underline">
               Compare side by side
             </Link>
@@ -89,7 +125,9 @@ function AlternativeItem({ alt, sourceId }: { alt: Alternative; sourceId: number
   );
 }
 
-export function AlternativesPanel({ productId, initialPreference = "balanced" }: { productId: number; initialPreference?: Preference }) {
+export function AlternativesPanel({ productId, initialPreference = "balanced", category = null, sourceNutrition = null }: {
+  productId: number; initialPreference?: Preference; category?: string | null; sourceNutrition?: number | null;
+}) {
   const [preference, setPreference] = useState<Preference>(initialPreference);
   const [state] = useApi((signal) => api.alternatives(productId, preference, 5, signal), [productId, preference]);
 
@@ -149,12 +187,13 @@ export function AlternativesPanel({ productId, initialPreference = "balanced" }:
             {state.data.alternatives.length ? (
               <ol className="space-y-3" aria-label="Ranked alternatives">
                 {state.data.alternatives.map((a) => (
-                  <AlternativeItem key={a.product_id} alt={a} sourceId={productId} />
+                  <AlternativeItem key={a.product_id} alt={a} sourceId={productId} category={category} sourceNutrition={sourceNutrition} />
                 ))}
               </ol>
             ) : !state.data.message ? (
               <EmptyState title="No suitable alternative is stored for this product yet." />
             ) : null}
+            <p className="text-xs text-muted">Ranked by the rule-based scores of stored products. Consumer decision-support, not medical or dietary advice.</p>
           </div>
         ) : null}
       </section>

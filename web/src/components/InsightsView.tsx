@@ -42,7 +42,7 @@ function InsightsContent({ stats }: { stats: CatalogStats }) {
           )}
         </ChartCard>
         <ChartCard title="Grade distribution" subtitle="Grades follow the methodology's bands; ungraded means not enough data">
-          <CountBarChart rows={stats.grades} layout="vertical" colorFor={(r) => GRADE_COLOR[r.key] ?? "#234b39"} />
+          <CountBarChart rows={stats.grades} layout="vertical" colorFor={(r) => GRADE_COLOR[r.key] ?? "#163d2b"} />
         </ChartCard>
         <ChartCard title="Missing nutritional information" subtitle="Analysis status per product: how complete the source data was">
           <CountBarChart rows={missing} />
@@ -53,14 +53,14 @@ function InsightsContent({ stats }: { stats: CatalogStats }) {
         </ChartCard>
         <ChartCard title="Real versus synthetic records" subtitle="Synthetic demo records exist to show value-for-money and are labelled everywhere">
           <ShareBar parts={[
-            { label: "Real records", count: stats.real, color: "#234b39" },
+            { label: "Real records", count: stats.real, color: "#163d2b" },
             { label: "Synthetic demo records", count: stats.synthetic, color: "#a9c08f" },
           ]} />
         </ChartCard>
         <ChartCard title="Unit price coverage" subtitle="Price per 100 g/ml needs both a price and a pack size">
           <ShareBar parts={[
-            { label: "With a unit price", count: stats.withUnitPrice, color: "#234b39" },
-            { label: "No price or pack size", count: stats.loaded - stats.withUnitPrice, color: "#cdd3ca" },
+            { label: "With a unit price", count: stats.withUnitPrice, color: "#163d2b" },
+            { label: "No price or pack size", count: stats.loaded - stats.withUnitPrice, color: "#d2cfc4" },
           ]} />
         </ChartCard>
       </div>

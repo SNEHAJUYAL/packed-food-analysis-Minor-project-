@@ -21,7 +21,7 @@ export function DimensionChart({ data, height = 220 }: { data: DimensionDatum[];
             <BarChart data={scored.map((d) => ({ ...d, score: Math.round(d.score as number), label: humanize(d.name) }))} layout="vertical" margin={{ top: 4, right: 36, bottom: 4, left: 8 }}>
               <CartesianGrid horizontal={false} stroke="#eef1ea" />
               <XAxis type="number" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tick={{ fontSize: 12, fill: "#5f6961" }} />
-              <YAxis type="category" dataKey="label" width={96} tick={{ fontSize: 12, fill: "#202b25" }} />
+              <YAxis type="category" dataKey="label" width={96} tick={{ fontSize: 12, fill: "#252a26" }} />
               <Tooltip
                 cursor={{ fill: "#eaf0e8" }}
                 formatter={(v) => [`${v} / 100`, "Score"]}
@@ -31,7 +31,7 @@ export function DimensionChart({ data, height = 220 }: { data: DimensionDatum[];
                 {scored.map((d) => (
                   <Cell key={d.name} fill={scoreColor(d.score)} />
                 ))}
-                <LabelList dataKey="score" position="right" style={{ fontSize: 12, fill: "#202b25" }} />
+                <LabelList dataKey="score" position="right" style={{ fontSize: 12, fill: "#252a26" }} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>

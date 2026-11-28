@@ -65,7 +65,7 @@ export function InfoTip({ label, children, className = "" }: { label: string; ch
       <span
         role="tooltip"
         id={id}
-        className={`${open ? "visible opacity-100" : "invisible opacity-0"} absolute left-1/2 top-full z-30 mt-1.5 w-64 max-w-[80vw] -translate-x-1/2 rounded-xl bg-deep px-3 py-2 text-xs font-normal normal-case leading-snug tracking-normal text-white shadow-lg transition-opacity`}
+        className={`${open ? "block" : "hidden"} absolute left-1/2 top-full z-30 mt-1.5 w-64 max-w-[80vw] -translate-x-1/2 rounded-xl bg-deep px-3 py-2 text-xs font-normal normal-case leading-snug tracking-normal text-white shadow-lg transition-opacity`}
       >
         {children}
       </span>
@@ -75,7 +75,7 @@ export function InfoTip({ label, children, className = "" }: { label: string; ch
 
 export function Card({ children, className = "", id }: { children: ReactNode; className?: string; id?: string }) {
   return (
-    <div id={id} className={`rounded-[var(--radius-card)] border border-line bg-white p-4 shadow-[var(--shadow-card)] sm:p-6 ${className}`}>
+    <div id={id} className={`rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-[var(--shadow-card)] sm:p-6 ${className}`}>
       {children}
     </div>
   );
@@ -95,7 +95,7 @@ export function SectionHeading({
   return (
     <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h2 id={id} className="text-lg font-semibold text-ink">
+        <h2 id={id} className="text-lg font-semibold tracking-[-0.01em] text-ink">
           {title}
         </h2>
         {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
@@ -201,15 +201,15 @@ export function BulletList({ items, className = "" }: { items: string[] | undefi
 
 export const buttonClass = {
   primary:
-    "inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-deep active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-forest px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-deep active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60",
   secondary:
-    "inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink transition hover:border-brand-300 hover:bg-brand-50 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink transition hover:border-brand-300 hover:bg-brand-50 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60",
   ghost:
-    "inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-forest transition hover:bg-brand-50",
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-forest transition hover:bg-brand-50",
 };
 
 export const inputClass =
-  "block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-400 transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100 disabled:bg-slate-50";
+  "block min-h-11 w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-base sm:text-sm text-ink placeholder:text-slate-400 transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100 disabled:bg-slate-50";
 
 export interface Crumb {
   label: string;
@@ -329,7 +329,7 @@ export function StatCard({
   icon?: ReactNode;
 }) {
   return (
-    <div className="rounded-[var(--radius-card)] border border-line bg-white p-5 shadow-[var(--shadow-card)]">
+    <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
       <div className="flex items-start justify-between gap-3">
         <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">{label}</p>
         {icon ? <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-forest">{icon}</span> : null}

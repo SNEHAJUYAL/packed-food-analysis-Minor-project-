@@ -14,8 +14,12 @@ _VOLUME_TO_ML = {"ml": 1.0, "millilitre": 1.0, "milliliter": 1.0,
                  "l": 1000.0, "ltr": 1000.0, "litre": 1000.0, "liter": 1000.0,
                  "litres": 1000.0, "liters": 1000.0, "cl": 10.0}
 
+# A number on a label: thousands groups ("1,200", "1,20,000", "12,345.6") or a plain number with a decimal
+# point or decimal comma ("12.5", "12,5"). Thousands groups are tried first so "1,200" is never read as 1.2.
+NUMBER_PATTERN = r"[1-9]\d{0,2}(?:,\d{2})*,\d{3}(?:\.\d+)?(?!\d)|\d+(?:[.,]\d+)?"
+_NUMBER_RE = re.compile(NUMBER_PATTERN)
 _QTY_RE = re.compile(
-    r"(?P<num>\d+(?:[.,]\d+)?)\s*(?P<unit>kcal|kj|kgs?|kilograms?|grams?|gms?|gr|g|mg|mcg|µg|ug|"
+    rf"(?P<num>{NUMBER_PATTERN})\s*(?P<unit>kcal|kj|kgs?|kilograms?|grams?|gms?|gr|g|mg|mcg|µg|ug|"
     r"ml|millilit(?:re|er)s?|lit(?:re|er)s?|ltr|cl|l)\b",
     re.IGNORECASE,
 )
@@ -23,7 +27,19 @@ _MULTIPACK_RE = re.compile(r"(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(g|ml|kg|l)\b", r
 
 
 def _num(s: str) -> float:
+    """'1,200' -> 1200.0 and '1,20,000' -> 120000.0 (thousands); '12,5' -> 12.5 (decimal comma)."""
+    s = s.strip()
+    if re.fullmatch(r"[1-9]\d{0,2}(?:,\d{2})*,\d{3}(?:\.\d+)?", s):
+        return float(s.replace(",", ""))
     return float(s.replace(",", "."))
+
+
+def parse_number(text) -> Optional[float]:
+    """The first number in text, with the same thousands/decimal rules as quantities. No sign handling."""
+    if text is None:
+        return None
+    m = _NUMBER_RE.search(str(text))
+    return _num(m.group(0)) if m else None
 
 
 def parse_quantity(text: str) -> Optional[tuple[float, str]]:

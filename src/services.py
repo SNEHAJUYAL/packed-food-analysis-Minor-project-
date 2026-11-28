@@ -14,7 +14,6 @@ import os
 import re
 from typing import Optional
 
-from rapidfuzz import fuzz
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -28,6 +27,8 @@ from extract.html_parser import extract_html
 from extract.jsonld import extract_jsonld
 from extract import label_image, label_ocr, llm_fallback
 from normalise.build import build_product
+from normalise.match_class import CLASSES as MATCH_CLASSES, MatchParty, classify_match
+from extract.url_clean import canonicalize_url
 from pipeline import analyse_product
 
 log = logging.getLogger("fdi.services")
@@ -84,23 +85,59 @@ def run_extraction(html: str, url: str, *, allow_llm: bool = True) -> tuple[list
     return found, steps, method
 
 
-def match_open_food_facts(s: Session, name: Optional[str], brand: Optional[str],
-                          category: Optional[str]) -> Optional[dict]:
-    """Best stored Open Food Facts record by brand + name similarity (reference only, never merged)."""
+def match_open_food_facts(s: Session, product: Product, category: Optional[str] = None, *,
+                          barcode: Optional[str] = None,
+                          source_types: Optional[tuple[str, ...]] = ("open_food_facts",)) -> Optional[dict]:
+    """Best stored Open Food Facts record for the candidate, with an identity class (reference only).
+
+    Returns the best match classified as exact / probable / different_variant / alternative (never
+    ``unresolved``). An exact match needs a shared barcode; a name+brand score alone is at most probable.
+    The match is a cross-check and is never merged into the product (Open Food Facts is reference data).
+    """
+    name = product.name.value
     if not name:
         return None
-    q = (select(ProductRow).join(ProductSource)
-         .where(ProductSource.source_type == "open_food_facts"))
-    if category:
-        q = q.where(ProductRow.category == category)
-    target = f"{brand or ''} {name}".strip().lower()
+    cat = category if category is not None else product.category.value
+    # ``source_types`` widens the search beyond Open Food Facts (the browser extension also matches stored
+    # retailer and manual rows); ``barcode`` lets a user-supplied GTIN settle identity as ``exact``.
+    q = select(ProductRow).join(ProductSource)
+    if source_types:
+        q = q.where(ProductSource.source_type.in_(source_types))
+    if cat:
+        q = q.where(ProductRow.category == cat)
+    candidate = MatchParty(name=name, brand=product.brand.value, variant=product.variant.value,
+                           category=product.category.value, barcode=barcode,
+                           pack_size=product.pack_size.value, pack_unit=product.pack_unit.value)
     best = None
     for row in s.scalars(q).unique():
-        score = fuzz.token_set_ratio(target, f"{row.brand or ''} {row.name or ''}".strip().lower())
-        if score >= OFF_MATCH_CUTOFF and (best is None or score > best["score"]):
+        stored = MatchParty(name=row.name, brand=row.brand, variant=row.variant, category=row.category,
+                            barcode=row.barcode,
+                            pack_size=float(row.pack_size) if row.pack_size is not None else None,
+                            pack_unit=row.pack_unit)
+        res = classify_match(candidate, stored)
+        if res.classification == "unresolved":
+            continue
+        accept = res.classification == "exact" or res.name_similarity >= OFF_MATCH_CUTOFF
+        rank = (MATCH_CLASSES.index(res.classification), -res.name_similarity)
+        if accept and (best is None or rank < best["_rank"]):
             best = {"product_id": row.id, "barcode": row.barcode, "name": row.name, "brand": row.brand,
-                    "score": round(score, 1)}
+                    "score": round(res.name_similarity, 1), "classification": res.classification,
+                    "confidence": res.confidence, "reason": res.reason, "pack_match": res.pack_match,
+                    "_rank": rank}
+    if best is not None:
+        best.pop("_rank", None)
     return best
+
+
+def _off_match_step(match: Optional[dict]) -> dict:
+    """One consistent extraction-log step for the Open Food Facts cross-check."""
+    if not match:
+        return {"step": "open-food-facts-match", "outcome": "no match",
+                "detail": "no stored Open Food Facts record above the similarity cutoff"}
+    return {"step": "open-food-facts-match", "outcome": match["classification"],
+            "detail": (f"{match['classification']} match ({match['confidence']} confidence) with stored record "
+                       f"#{match['product_id']} ({match['brand']} {match['name']}), name similarity "
+                       f"{match['score']}. {match['reason']} Reference only, values not merged.")}
 
 
 def analyse_row(s: Session, row: ProductRow) -> dict:
@@ -112,13 +149,17 @@ def analyse_row(s: Session, row: ProductRow) -> dict:
     return report
 
 
-def payload(row: ProductRow, report: dict) -> dict:
+def payload(row: ProductRow, report: dict, off_match: Optional[dict] = None) -> dict:
     src = repo.source_info(row)
     log_steps = row.sources[-1].extraction_log if row.sources else []
+    extra = extras(row)
+    if off_match:
+        extra = {**extra, "off_match": {k: v for k, v in off_match.items()
+                                        if k in ("product_id", "classification", "confidence", "reason", "score")}}
     return {"product_id": row.id, "status": report["status"], "is_synthetic": repo.is_synthetic(row),
             "source": src, "missing_fields": report["missing_fields"], "conflicts": report["product"]["conflicts"],
             "extraction_log": log_steps, "methodology_version": report["methodology_version"], "report": report,
-            "extras": extras(row)}
+            "extras": extra}
 
 
 def extras(row: ProductRow) -> dict:
@@ -140,6 +181,8 @@ def analyze_url(s: Session, url: str, category: Optional[str] = None, refresh: b
     # Bulk crawling of unregistered sites is not done anywhere.
     # An Open Food Facts product page: read the product through the Open Food Facts API instead of parsing
     # its HTML, which gives the full nutrition table, ingredients and minerals.
+    submitted = url
+    url = canonicalize_url(url)
     off = re.match(r"^https?://(?:[a-z]{2,3}\.|world\.)openfoodfacts\.org/product/(\d{4,14})(?:[/?#]|$)", url.strip(), re.I)
     if off:
         import catalog
@@ -160,7 +203,11 @@ def analyze_url(s: Session, url: str, category: Optional[str] = None, refresh: b
     except FetchError as exc:
         code, message, status = public_source_fetch_error(exc)
         raise FetchError(code, message, status) from exc
-    steps = [{"step": "fetch", "outcome": "ok", "detail": "SSRF checks, robots.txt and size limit passed"}]
+    steps = []
+    if url != submitted.strip():
+        steps.append({"step": "canonicalize-url", "outcome": "ok",
+                      "detail": "removed tracking parameters and normalised the address before fetching"})
+    steps.append({"step": "fetch", "outcome": "ok", "detail": "SSRF checks, robots.txt and size limit passed"})
     found, ex_steps, method = run_extraction(html, url)
     steps += ex_steps
     if not any(ex.get(key) for ex in found for key in
@@ -169,18 +216,14 @@ def analyze_url(s: Session, url: str, category: Optional[str] = None, refresh: b
                          "The page was retrieved, but the required product information could not be extracted. "
                          "Upload packaging images or enter the product details manually.", 422)
     product = build_product(found, url=url, category_override=category)
-    match = match_open_food_facts(s, product.name.value, product.brand.value, product.category.value)
-    steps.append({"step": "open-food-facts-match",
-                  "outcome": "ok" if match else "no match",
-                  "detail": (f"stored record #{match['product_id']} ({match['brand']} {match['name']}), "
-                             f"similarity {match['score']}; reference only, values not merged")
-                  if match else "no stored Open Food Facts record above the similarity cutoff"})
+    match = match_open_food_facts(s, product)
+    steps.append(_off_match_step(match))
     if product.conflicts:
         steps.append({"step": "conflicts", "outcome": "flagged", "detail": "; ".join(product.conflicts)})
     row = repo.save_product(s, product, source_type="url", extraction_method=method, extraction_log=steps)
     report = analyse_row(s, row)
     log.info("analysed url=%s product_id=%s status=%s method=%s", url, row.id, report["status"], method)
-    return payload(row, report)
+    return payload(row, report, off_match=match)
 
 
 class UploadError(ValueError):
@@ -349,12 +392,9 @@ def analyze_upload(s: Session, data: bytes, filename: str, content_type: Optiona
         found = [corrected] + found  # explicit user corrections take precedence over OCR/page values
         steps.append({"step": "manual-correction", "outcome": "ok",
                       "detail": "user-supplied corrections take precedence; original upload/OCR transcript is retained"})
-    product = build_product(found, url=page_url, category_override=category)
-    match = match_open_food_facts(s, product.name.value, product.brand.value, product.category.value)
-    steps.append({"step": "open-food-facts-match", "outcome": "ok" if match else "no match",
-                  "detail": (f"stored record #{match['product_id']} ({match['brand']} {match['name']}), "
-                             f"similarity {match['score']}; reference only, values not merged")
-                  if match else "no stored Open Food Facts record above the similarity cutoff"})
+    product = build_product(found, url=canonicalize_url(page_url) if page_url else None, category_override=category)
+    match = match_open_food_facts(s, product)
+    steps.append(_off_match_step(match))
     if product.conflicts:
         steps.append({"step": "conflicts", "outcome": "flagged", "detail": "; ".join(product.conflicts)})
     row = repo.save_product(s, product, source_type=source_type, external_id=external_id,
@@ -362,7 +402,7 @@ def analyze_upload(s: Session, data: bytes, filename: str, content_type: Optiona
                             site=_clean_site(site) or repo.site_of(page_url))
     report = analyse_row(s, row)
     log.info("analysed upload kind=%s product_id=%s status=%s method=%s", kind, row.id, report["status"], method)
-    return payload(row, report)
+    return payload(row, report, off_match=match)
 
 
 def analyze_manual(s: Session, values: dict) -> dict:
@@ -393,15 +433,12 @@ def analyze_manual(s: Session, values: dict) -> dict:
     external_id = f"manual:{digest}"
     steps = [{"step": "manual-entry", "outcome": "ok",
               "detail": "product details supplied by the user; values are unverified"}]
-    match = match_open_food_facts(s, product.name.value, product.brand.value, product.category.value)
-    steps.append({"step": "open-food-facts-match", "outcome": "ok" if match else "no match",
-                  "detail": (f"stored record #{match['product_id']} ({match['brand']} {match['name']}), "
-                             f"similarity {match['score']}; reference only, values not merged")
-                  if match else "no stored Open Food Facts record above the similarity cutoff"})
+    match = match_open_food_facts(s, product)
+    steps.append(_off_match_step(match))
     row = repo.save_product(s, product, source_type="manual", external_id=external_id,
                             extraction_method="manual-entry", extraction_log=steps)
     report = analyse_row(s, row)
-    return payload(row, report)
+    return payload(row, report, off_match=match)
 
 
 def get_analysis(s: Session, product_id: int) -> Optional[dict]:

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     "Know your food. Choose with confidence. Explainable, evidence-labelled analysis of packaged food: ingredients, nutrition, claims, prices and alternatives.",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f8f6ef" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f8f5ec" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

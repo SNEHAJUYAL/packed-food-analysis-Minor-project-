@@ -107,6 +107,31 @@ def short_hash(s: str) -> str:
     return hashlib.sha1(s.encode("utf-8")).hexdigest()[:10]
 
 
+_PACK_UNITS = {"g": "g", "gm": "g", "gms": "g", "gram": "g", "grams": "g", "kg": "kg", "ml": "ml",
+               "l": "l", "ltr": "l", "litre": "l", "liter": "l"}
+_MULTIPACK = re.compile(r"(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*([a-z]+)\b", re.IGNORECASE)
+_SINGLE_PACK = re.compile(r"(\d+(?:\.\d+)?)\s*([a-z]+)\b", re.IGNORECASE)
+
+
+def parse_listed_pack(text) -> tuple[float | None, str | None, int | None]:
+    """Total pack quantity, its unit and the multipack count, from a listed pack size.
+
+    "5 x 40 ml" -> (200.0, "ml", 5); "80 g" -> (80.0, "g", None); "1.5 kg" -> (1.5, "kg", None).
+    Anything else (no recognised unit, a range) -> (None, None, None) rather than a wrong number.
+    """
+    text = blank(text)
+    if text is None:
+        return None, None, None
+    m = _MULTIPACK.search(str(text))
+    if m and m.group(3).lower() in _PACK_UNITS:
+        count, each = int(m.group(1)), float(m.group(2))
+        return round(count * each, 6), _PACK_UNITS[m.group(3).lower()], count
+    m = _SINGLE_PACK.search(str(text))
+    if m and m.group(2).lower() in _PACK_UNITS:
+        return float(m.group(1)), _PACK_UNITS[m.group(2).lower()], None
+    return None, None, None
+
+
 def read_csv(path: Path) -> pd.DataFrame:
     return pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8-sig")
 
@@ -460,7 +485,8 @@ def build(args):
               rt, "Retailers that appear in real price observations.", key="retailer_id")
     PO_COLS = ["price_observation_id", "product_id", "retailer_id", "retailer_name", "retailer_product_id",
                "retailer_listing_url", "original_product_url", "canonical_product_url", "listed_product_name",
-               "listed_variant", "listed_pack_quantity", "listed_quantity_unit", "selling_price", "mrp", "currency",
+               "listed_variant", "listed_pack_quantity", "listed_quantity_unit", "listed_multipack_count",
+               "selling_price", "mrp", "currency",
                "price_per_100g", "price_per_100ml", "availability", "location", "postal_code",
                "observation_timestamp", "source_id", "verification_status", "matching_confidence", "evidence_ref"]
     rname = dict(zip(dim_retailer.RetailerKey, dim_retailer.RetailerName))
@@ -468,12 +494,17 @@ def build(args):
     po = []
     for r in f_price.itertuples():
         pid = pkey_to_pid.get(r.ProductKey)
-        m = re.match(r"\s*([\d.]+)\s*([a-zA-Z]+)", r.ListedPackSize or "")
-        unit = (r.PricePer100Unit or "").lower()
+        qty, qunit, count = parse_listed_pack(r.ListedPackSize)
+        price = num(r.PriceINR)
+        per100 = num(r.PricePer100)
+        family = {"g": "g", "kg": "g", "ml": "ml", "l": "ml"}.get(qunit or "") or (r.PricePer100Unit or "").lower() or None
+        if per100 is None and price and qty and qunit:   # recompute only from a clean total quantity
+            base = qty * (1000 if qunit in ("kg", "l") else 1)
+            per100 = round(price * 100 / base, 2) if base else None
         po.append([f"PO-{int(r.PriceKey):04d}", pid, f"RET-{r.RetailerKey}", rname.get(r.RetailerKey), None, None, None,
-                   None, pname.get(pid), None, float(m.group(1)) if m else None, m.group(2).lower() if m else None,
-                   num(r.PriceINR), num(r.MRPINR), r.Currency or "INR",
-                   num(r.PricePer100) if unit == "g" else None, num(r.PricePer100) if unit == "ml" else None, None,
+                   None, pname.get(pid), None, qty, qunit, count,
+                   price, num(r.MRPINR), r.Currency or "INR",
+                   per100 if family == "g" else None, per100 if family == "ml" else None, None,
                    blank(r.Place), None, to_date(r.Date),
                    "SRC-INVOICE" if r.SourceKey == "2" else "SRC-WORKBOOK", r.EvidenceLevel, r.ProductLink,
                    blank(r.EvidenceRef)])
@@ -858,6 +889,8 @@ DESC = {
     "selling_price": ("Price paid or listed, INR", "number"),
     "mrp": ("Maximum retail price printed or listed, INR", "number"),
     "price_per_100g": ("selling_price per 100 g of the observed pack", "number"),
+    "listed_pack_quantity": ("Total quantity of the observed pack (a multipack such as 5 x 40 ml gives 200)", "number"),
+    "listed_multipack_count": ("Number of units in a multipack (5 for '5 x 40 ml'); blank for a single pack", "number"),
     "observation_timestamp": ("Date the price was observed or invoiced", "date"),
     "name_similarity": ("Token-sort similarity of brand + name, 0-1; not proof of identity", "number"),
     "match_classification": ("Exact, probable, different variant, alternative product or unresolved", "text"),

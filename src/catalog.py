@@ -67,6 +67,8 @@ EVIDENCE_KINDS = {
     "invoice-backed purchase": ("invoice", "Paid price on a purchase invoice"),
     "mrp on invoice": ("invoice", "MRP printed on a purchase invoice"),
     "entered in app by hand": ("hand", "Typed in by a user who saw the price"),
+    "captured by browser extension": ("hand", "Seen on the shop page by the user and reviewed in the browser "
+                                              "extension before sending"),
     "recorded by hand": ("hand", "Recorded by hand from the shop or pack"),
     "workbook observation, unverified": ("unverified", "From a research workbook; not checked against the shop"),
 }
@@ -409,7 +411,7 @@ def price_summary(s: Session, product_id: int) -> Optional[dict]:
             "retailer_options": {k: v for k, v in RETAILERS.items() if k != "synthetic"}}
 
 
-def add_price(s: Session, product_id: int, values: dict) -> dict:
+def add_price(s: Session, product_id: int, values: dict, *, evidence_kind: str = "entered in app by hand") -> dict:
     from services import analyse_row
     row = repo.get_row(s, product_id)
     if row is None:
@@ -439,7 +441,7 @@ def add_price(s: Session, product_id: int, values: dict) -> dict:
     place = (values.get("place") or "").strip()[:60]
     url = (values.get("listing_url") or "").strip()
     url = url if url.startswith(("https://", "http://")) else None
-    source = f"{RETAILERS[retailer]}{f' ({place})' if place else ''}, entered in app by hand"
+    source = f"{RETAILERS[retailer]}{f' ({place})' if place else ''}, {evidence_kind}"
     s.add(PriceObservation(product_id=row.id, price_inr=float(price), pack_size=size[0], pack_unit=size[1],
                            price_per_100g_or_ml=round(price_per_100(float(price), size[0]), 2),
                            source=source, source_url=url, evidence_status="declared", observed_at=when))

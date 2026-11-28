@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Food Decision Intelligence</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <header>
+    <strong>Food Decision Intelligence</strong>
+    <a href="options.html" target="_blank" id="settings-link">Settings</a>
+  </header>
+
+  <p id="status" role="status">Checking this page…</p>
+  <p id="mode-note" class="note" hidden></p>
+
+  <form id="review" hidden novalidate>
+    <p class="note">Check every value against the page. Nothing is sent until you press <b>Send for analysis</b>.</p>
+
+    <label>Product name <span class="req">*</span><input name="name" maxlength="200" required></label>
+    <label>Brand<input name="brand" maxlength="200"></label>
+    <label>Variant or flavour<input name="variant" maxlength="200"></label>
+    <label>Category
+      <select name="category">
+        <option value="">Not sure</option>
+        <option value="biscuits_cookies">Biscuits and cookies</option>
+        <option value="breakfast_cereals">Breakfast cereals</option>
+        <option value="instant_noodles">Instant noodles</option>
+        <option value="beverages">Beverages</option>
+        <option value="namkeen_chips">Namkeen and chips</option>
+      </select>
+    </label>
+    <div class="row">
+      <label>Pack size<input name="pack_size_text" maxlength="50" placeholder="200 g"></label>
+      <label>Price (₹)<input name="price_inr" inputmode="decimal" placeholder="40"></label>
+      <label>MRP (₹)<input name="mrp_inr" inputmode="decimal"></label>
+    </div>
+    <div class="row">
+      <label>Barcode<input name="barcode" inputmode="numeric" maxlength="14"></label>
+      <label>PIN or city<input name="place" maxlength="60"></label>
+    </div>
+
+    <details id="nutrition-box">
+      <summary>Nutrition facts (if shown)</summary>
+      <label>Basis
+        <select name="nutrition_basis">
+          <option value="">Choose</option>
+          <option value="per_100g">per 100 g</option>
+          <option value="per_100ml">per 100 ml</option>
+        </select>
+      </label>
+      <div class="grid">
+        <label>Energy (kcal)<input data-nutrient="energy"></label>
+        <label>Protein (g)<input data-nutrient="protein"></label>
+        <label>Carbohydrate (g)<input data-nutrient="carbohydrate"></label>
+        <label>Total sugars (g)<input data-nutrient="total_sugars"></label>
+        <label>Added sugars (g)<input data-nutrient="added_sugars"></label>
+        <label>Total fat (g)<input data-nutrient="total_fat"></label>
+        <label>Saturated fat (g)<input data-nutrient="saturated_fat"></label>
+        <label>Trans fat (g)<input data-nutrient="trans_fat"></label>
+        <label>Fibre (g)<input data-nutrient="fibre"></label>
+        <label>Sodium (mg)<input data-nutrient="sodium"></label>
+      </div>
+    </details>
+    <label>Ingredients (if shown)<textarea name="ingredients_text" rows="3" maxlength="20000"></textarea></label>
+
+    <label class="confirm"><input type="checkbox" id="confirm"> I checked these values against the page</label>
+    <p id="form-error" class="error" role="alert" hidden></p>
+    <button type="submit" id="send" disabled>Send for analysis</button>
+  </form>
+
+  <section id="panel" hidden aria-live="polite"></section>
+</body>
+</html>

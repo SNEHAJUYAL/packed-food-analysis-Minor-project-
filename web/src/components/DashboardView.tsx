@@ -11,7 +11,7 @@ import { formatTimestamp, humanize } from "@/lib/format";
 import { useApi } from "@/lib/useApi";
 
 export const GRADE_COLOR: Record<string, string> = {
-  A: "#234b39", B: "#3b6e55", C: "#a9c08f", D: "#e9a65b", E: "#d96b63", none: "#cdd3ca",
+  A: "#163d2b", B: "#2e5e45", C: "#a9c08f", D: "#e9a65b", E: "#d96b63", none: "#d2cfc4",
 };
 
 export function CoverageNote({ stats }: { stats: CatalogStats }) {
@@ -81,7 +81,7 @@ export function DashboardContent({ stats }: { stats: CatalogStats }) {
           {stats.categories.length ? <CountBarChart rows={stats.categories} /> : <p className="text-sm text-muted">No categories reported by the API.</p>}
         </ChartCard>
         <ChartCard title="Grade distribution" subtitle="Overall grade A–E; ungraded products had too little data to score">
-          <CountBarChart rows={gradeRows} layout="vertical" colorFor={(r) => GRADE_COLOR[r.key] ?? "#234b39"} />
+          <CountBarChart rows={gradeRows} layout="vertical" colorFor={(r) => GRADE_COLOR[r.key] ?? "#163d2b"} />
         </ChartCard>
       </div>
 
@@ -111,7 +111,7 @@ export function DashboardContent({ stats }: { stats: CatalogStats }) {
             </ul>
           </ChartCard>
           <ChartCard title="Data composition" subtitle="Where the stored records come from">
-            <ShareBar parts={stats.sources.map((s, i) => ({ label: s.label, count: s.count, color: ["#234b39", "#a9c08f", "#e9a65b", "#5b7fa6", "#9b7bb0", "#cdd3ca"][i] ?? "#cdd3ca" }))} />
+            <ShareBar parts={stats.sources.map((s, i) => ({ label: s.label, count: s.count, color: ["#163d2b", "#a9c08f", "#e9a65b", "#5b7fa6", "#9b7bb0", "#d2cfc4"][i] ?? "#d2cfc4" }))} />
           </ChartCard>
         </div>
       </div>

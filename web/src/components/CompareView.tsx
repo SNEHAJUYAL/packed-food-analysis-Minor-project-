@@ -148,7 +148,7 @@ export function CompareResultView({ data }: { data: CompareResult }) {
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} margin={{ top: 8, right: 8, bottom: 8, left: -16 }}>
               <CartesianGrid vertical={false} stroke="#eef1ea" />
-              <XAxis dataKey="dimension" tick={{ fontSize: 12, fill: "#202b25" }} interval={0} axisLine={{ stroke: "#cdd3ca" }} tickLine={false} />
+              <XAxis dataKey="dimension" tick={{ fontSize: 12, fill: "#252a26" }} interval={0} axisLine={{ stroke: "#d2cfc4" }} tickLine={false} />
               <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tick={{ fontSize: 12, fill: "#5f6961" }} axisLine={false} tickLine={false} />
               <Tooltip cursor={{ fill: "#eaf0e8" }} contentStyle={{ borderRadius: 12, borderColor: "#e5e8e1", fontSize: 12 }} formatter={(v) => (v === null || v === undefined ? "not scored" : `${v} / 100`)} />
               <Legend wrapperStyle={{ fontSize: 12 }} />

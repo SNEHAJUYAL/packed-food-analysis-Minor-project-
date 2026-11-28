@@ -243,3 +243,26 @@ class Recommendation(Base):
     matching_attributes: Mapped[list] = mapped_column(JSONType, default=list)
     methodology_version: Mapped[str] = mapped_column(String(20))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class AiInsight(Base):
+    """Cached AI output about a product (explanation of an analysis, regional suggestions).
+
+    Kept apart from the evidence tables: nothing here feeds a score, a grade or a price.
+    """
+
+    __tablename__ = "ai_insight"
+    __table_args__ = (
+        CheckConstraint("kind IN ('explanation', 'local_alternatives')", name="ck_ai_insight_kind"),
+        Index("ix_ai_insight_lookup", "analysis_id", "kind", "region"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("product.id", ondelete="CASCADE"), index=True)
+    analysis_id: Mapped[int] = mapped_column(ForeignKey("analysis_result.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(20))
+    region: Mapped[Optional[str]] = mapped_column(String(60))
+    provider: Mapped[str] = mapped_column(String(20))
+    model: Mapped[str] = mapped_column(String(60))
+    payload: Mapped[dict] = mapped_column(JSONType)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

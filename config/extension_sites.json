@@ -1,0 +1,32 @@
+{
+  "policy_version": "2026-11-21",
+  "default_mode": "user_entry",
+  "default_reason": "This site has not been reviewed for automated reading, so the extension only lets you type what you see.",
+  "_comment": "Modes: auto_fill (the extension may read visible product fields on click), user_entry (form opens with the URL only; the user types the values), blocked (the extension stops). Evidence: reports/SOURCE_AUTHORIZATION_AND_COMPLIANCE_REGISTER.md. Add a brand site as auto_fill only after reading its terms.",
+  "sites": [
+    {"host": "openfoodfacts.org", "mode": "auto_fill", "retailer": null,
+     "reason": "Open data under ODbL-1.0; a registered source in acquisition/registry.py.",
+     "terms_url": "https://world.openfoodfacts.org/terms-of-use"},
+    {"host": "blinkit.com", "mode": "user_entry", "retailer": "blinkit",
+     "reason": "Blinkit's terms exclude collecting product listings or prices with data mining or extraction tools.",
+     "terms_url": "https://blinkit.com/terms"},
+    {"host": "zeptonow.com", "mode": "user_entry", "retailer": "zepto",
+     "reason": "Zepto's terms forbid robots or automatic devices to copy any part of the platform (section 10.4).",
+     "terms_url": "https://www.zeptonow.com/terms-of-service"},
+    {"host": "swiggy.com", "mode": "user_entry", "retailer": "instamart",
+     "reason": "Swiggy's terms forbid page-scrape, robot or other automatic devices.",
+     "terms_url": "https://www.swiggy.com/terms-and-conditions"},
+    {"host": "bigbasket.com", "mode": "user_entry", "retailer": "bigbasket",
+     "reason": "BigBasket's terms (sections 10.9 and 14.2) exclude collecting listings or prices with robots or data mining.",
+     "terms_url": "https://www.bigbasket.com/terms-and-conditions/"},
+    {"host": "jiomart.com", "mode": "user_entry", "retailer": "jiomart",
+     "reason": "JioMart's terms prohibit automated collection of listings and prices.",
+     "terms_url": "https://www.jiomart.com/terms-and-conditions"},
+    {"host": "amazon.in", "mode": "user_entry", "retailer": "amazon",
+     "reason": "Amazon's conditions of use exclude data mining, robots or similar data gathering tools.",
+     "terms_url": "https://www.amazon.in/gp/help/customer/display.html?nodeId=200545940"},
+    {"host": "flipkart.com", "mode": "user_entry", "retailer": "flipkart",
+     "reason": "Not reviewed for automated reading; type the values you see.",
+     "terms_url": null}
+  ]
+}

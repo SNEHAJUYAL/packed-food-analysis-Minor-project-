@@ -87,6 +87,10 @@ set `FETCH_DEV_ALLOW_HOSTS` on a shared deployment.
 * **API**: a second Vercel project with the repository root as its root. `api/index.py` is the entry,
   `api/requirements.txt` its slimmed dependencies (Vercel's size limit), and `vercel.json` sends every
   path to it. The first cold start applies the migrations and loads the sample data into an empty database.
+  Cold starts migrate only up to `DB_MIGRATE_TARGET` (default `0002`), so a new schema change never reaches
+  the hosted database by itself. To apply `0003` (the `ai_insight` table behind the AI explanation and local
+  alternatives panels), set `DB_MIGRATE_TARGET=head` in the API project's environment variables and redeploy.
+  Until then those two panels report an error; every other feature works.
 * **Database**: add Neon from the API project's Storage tab; it sets `DATABASE_URL` (and
   `DATABASE_URL_UNPOOLED`, used for migrations).
 

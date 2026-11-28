@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Food Decision Intelligence settings</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="options.js"></script>
+</head>
+<body style="width:auto;max-width:520px">
+  <h1 style="font-size:16px">Settings</h1>
+  <form id="opts">
+    <label>Analysis service address
+      <input name="backend" placeholder="http://localhost:8000">
+    </label>
+    <p class="note">The project's own API. The extension sends reviewed product fields only to this address,
+      never to anyone else. An https address other than localhost asks for permission once.</p>
+    <label>Your PIN code or city (optional)
+      <input name="place" maxlength="60">
+    </label>
+    <p class="note">Stored with each price you send, so prices from different places are not mixed up.</p>
+    <button type="submit">Save</button>
+    <p id="saved" class="note" role="status"></p>
+  </form>
+  <h2 style="font-size:14px">What this extension does and does not do</h2>
+  <ul class="note">
+    <li>It runs only when you click its icon, on the tab you are looking at.</li>
+    <li>On sites whose terms forbid automated collection (Blinkit, Zepto, Instamart, BigBasket and others) it does
+      not read the page; you type the values you see.</li>
+    <li>It never reads cookies, passwords, login sessions, account details or form fields, and sends no retailer
+      session data.</li>
+    <li>Nothing is sent until you review the values and press Send.</li>
+    <li>Every price is stored with the shop, the page address and the time you saw it.</li>
+  </ul>
+</body>
+</html>

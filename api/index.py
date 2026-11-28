@@ -27,8 +27,11 @@ def _prepare_database() -> None:
     cfg = Config(str(ROOT / "alembic.ini"))
     cfg.set_main_option("script_location", str(ROOT / "migrations"))
     os.environ["DATABASE_URL"] = direct
+    # Schema changes on the hosted database need the owner's approval, so a cold start migrates only up to
+    # DB_MIGRATE_TARGET. 0003 (the ai_insight table) waits until DB_MIGRATE_TARGET=head is set in Vercel.
+    target = os.environ.get("DB_MIGRATE_TARGET", "0002")
     try:
-        command.upgrade(cfg, "head")
+        command.upgrade(cfg, target)
     finally:
         os.environ["DATABASE_URL"] = url
     from database import ingest

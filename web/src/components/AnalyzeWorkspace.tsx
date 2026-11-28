@@ -75,7 +75,7 @@ export function AnalyzeWorkspace() {
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0 space-y-5">
         <ServiceStatus />
-        <div role="tablist" aria-label="How to provide the product" onKeyDown={onKey} className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <div role="tablist" aria-label="How to provide the product" onKeyDown={onKey} className="grid grid-cols-2 gap-2 xl:grid-cols-4">
           {TABS.map(({ id, label, hint, icon: Icon }) => {
             const on = tab === id;
             return (
@@ -88,16 +88,16 @@ export function AnalyzeWorkspace() {
                 aria-controls={`panel-${id}`}
                 tabIndex={on ? 0 : -1}
                 onClick={() => setTab(id)}
-                className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition ${
-                  on ? "border-forest bg-white shadow-[var(--shadow-card)] ring-1 ring-forest" : "border-line bg-white/60 hover:border-brand-300 hover:bg-white"
+                className={`flex min-h-16 items-center gap-2.5 rounded-2xl border p-3 text-left transition sm:gap-3 sm:p-3.5 ${
+                  on ? "border-forest bg-surface shadow-[var(--shadow-card)] ring-1 ring-forest" : "border-line bg-surface/60 hover:border-brand-300 hover:bg-surface"
                 }`}
               >
-                <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${on ? "bg-forest text-sage" : "bg-brand-50 text-forest"}`}>
+                <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10 ${on ? "bg-forest text-ivory" : "bg-brand-50 text-forest"}`}>
                   <Icon className="h-5 w-5" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-ink">{label}</span>
-                  <span className="block text-xs text-muted">{hint}</span>
+                  <span className="block text-[13px] font-semibold leading-snug text-ink sm:text-sm">{label}</span>
+                  <span className="hidden text-xs text-muted sm:block">{hint}</span>
                 </span>
               </button>
             );

@@ -7,9 +7,13 @@ import {
   EVIDENCE_TONE,
   INGREDIENT_STATUS,
   LIGHT_LABEL,
+  MATCH_INFO,
+  TRUST_INFO,
+  type TrustLevel,
   claimStatusInfo,
   evidenceMeaning,
 } from "@/lib/labels";
+import { ageInDays, formatTimestamp, freshness } from "@/lib/format";
 import type { AnalysisStatus, EvidenceLabel, Grade } from "@/lib/types";
 
 export function EvidenceBadge({ label, source, note }: { label: string | null | undefined; source?: string | null; note?: string | null }) {
@@ -65,7 +69,7 @@ export function SyntheticBadge() {
 
 const GRADE_CLASSES: Record<Grade, string> = {
   A: "bg-forest text-white",
-  B: "bg-[#3b6e55] text-white",
+  B: "bg-[#2e5e45] text-white",
   C: "bg-[#a9c08f] text-deep",
   D: "bg-warn text-[#3d2508]",
   E: "bg-danger text-[#2e0f0c]",
@@ -117,6 +121,46 @@ export function UncertaintyIndicator({ status }: { status: string }) {
         <span aria-hidden="true">≈</span> {info.title}
       </Badge>
       <InfoTip label={`About "${info.title}"`}>{info.meaning}</InfoTip>
+    </span>
+  );
+}
+
+/** Restrained source-quality label (Label verified, Search-grounded estimate, User submitted…) with its meaning. */
+export function TrustLabel({ level, detail }: { level: TrustLevel; detail?: string | null }) {
+  const info = TRUST_INFO[level];
+  return (
+    <span className="inline-flex items-center gap-1">
+      <Badge tone={info.tone}>
+        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
+        {info.title}
+      </Badge>
+      <InfoTip label={`About "${info.title}"`}>
+        <span className="block">{info.meaning}</span>
+        {detail ? <span className="mt-1 block text-slate-300">{detail}</span> : null}
+      </InfoTip>
+    </span>
+  );
+}
+
+/** Identity class of a price or suggestion against the product being viewed. */
+export function MatchBadge({ kind }: { kind: string }) {
+  const info = MATCH_INFO[kind] ?? MATCH_INFO.unresolved;
+  return (
+    <span className="inline-flex items-center gap-1">
+      <Badge tone={info.tone}>{info.title}</Badge>
+      <InfoTip label={`About "${info.title}"`}>{info.meaning}</InfoTip>
+    </span>
+  );
+}
+
+/** "Checked 3 days ago" with the exact date on hover; amber once older than the freshness window. */
+export function FreshnessTag({ iso, prefix = "Checked", staleAfterDays }: { iso: string | null | undefined; prefix?: string; staleAfterDays?: number }) {
+  const days = ageInDays(iso);
+  const stale = staleAfterDays !== undefined && days !== null && days > staleAfterDays;
+  return (
+    <span title={iso ? formatTimestamp(iso) : undefined} className={`inline-flex items-center gap-1 text-xs ${stale ? "text-[#7a4a12]" : "text-muted"}`}>
+      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${stale ? "bg-warn" : "bg-sage"}`} />
+      {prefix} {freshness(iso)}{stale ? " · may be out of date" : ""}
     </span>
   );
 }

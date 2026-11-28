@@ -245,8 +245,9 @@ _Real price rows only: 21 invoice-backed purchases and 80 unverified workbook ro
 | `canonical_product_url` | Canonical product url | text (empty) |  |  | yes |  |  |
 | `listed_product_name` | Listed product name | text |  |  | no |  |  |
 | `listed_variant` | Listed variant | text (empty) |  |  | yes |  |  |
-| `listed_pack_quantity` | Listed pack quantity | number |  |  | yes |  |  |
+| `listed_pack_quantity` | Total quantity of the observed pack (a multipack such as 5 x 40 ml gives 200) | number |  |  | yes |  |  |
 | `listed_quantity_unit` | Listed quantity unit | text |  |  | yes |  |  |
+| `listed_multipack_count` | Number of units in a multipack (5 for '5 x 40 ml'); blank for a single pack | number |  |  | yes |  |  |
 | `selling_price` | Price paid or listed, INR | number | INR |  | no |  |  |
 | `mrp` | Maximum retail price printed or listed, INR | number | INR |  | yes |  |  |
 | `currency` | Currency | text |  |  | no |  |  |

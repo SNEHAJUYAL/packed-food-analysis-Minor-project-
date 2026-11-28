@@ -4,9 +4,10 @@ import { useState, type FormEvent } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Badge, Card, EmptyState, ErrorState, ExternalLink, LoadingState, Note, SectionHeading, Spinner, buttonClass, inputClass } from "./ui";
 import { ApiError, api } from "@/lib/api";
-import { formatInr, formatNumber, safeHref } from "@/lib/format";
+import { FreshnessTag, MatchBadge } from "./badges";
+import { PRICE_FRESH_DAYS, ageInDays, formatInr, formatNumber, safeHref } from "@/lib/format";
 import { useApi } from "@/lib/useApi";
-import type { PriceEvidence, PriceSummary } from "@/lib/types";
+import type { PriceEvidence, PriceSummary, RetailerPrice } from "@/lib/types";
 
 const EVIDENCE_TONE: Record<PriceEvidence, "green" | "teal" | "amber" | "violet"> = {
   invoice: "green", hand: "teal", unverified: "amber", synthetic: "violet",
@@ -14,7 +15,7 @@ const EVIDENCE_TONE: Record<PriceEvidence, "green" | "teal" | "amber" | "violet"
 const EVIDENCE_LABEL: Record<PriceEvidence, string> = {
   invoice: "Invoice-backed", hand: "Entered by hand", unverified: "Unverified", synthetic: "Synthetic demo",
 };
-const LINE_COLORS = ["#234b39", "#b87422", "#3c6e9e", "#8a4fa3", "#c0504d", "#4d8f6a", "#6b6b6b", "#a37c2c"];
+const LINE_COLORS = ["#163d2b", "#b87422", "#3c6e9e", "#8a4fa3", "#c0504d", "#4d8f6a", "#6b6b6b", "#a37c2c"];
 
 function day(iso: string | null): string {
   if (!iso) return "date unknown";
@@ -139,7 +140,22 @@ function AddPriceForm({ productId, data, onSaved }: { productId: number; data: P
   );
 }
 
-export function PricePanel({ productId }: { productId: number }) {
+/**
+ * Identity of a shop's price against this product. Every price here was recorded for this product, so it is
+ * never an "alternative"; what can differ is the pack. A barcode check per price is not recorded, so
+ * "Exact SKU match" is not claimed here.
+ */
+export function matchKind(r: RetailerPrice, packSize?: number | null, packUnit?: string | null): string {
+  if (r.pack_size != null && packSize != null) {
+    if (r.pack_unit && packUnit && r.pack_unit !== packUnit) return "different_variant";
+    const hi = Math.max(Math.abs(r.pack_size), Math.abs(packSize)) || 1;
+    if (Math.abs(r.pack_size - packSize) > 0.02 * hi) return "different_variant";
+  }
+  if (r.latest_price_per_100 == null) return "unknown_pack";
+  return "same_listing";
+}
+
+export function PricePanel({ productId, packSize = null, packUnit = null }: { productId: number; packSize?: number | null; packUnit?: string | null }) {
   const [state, retry] = useApi((signal) => api.prices(productId, signal), [productId]);
   const [override, setOverride] = useState<PriceSummary | null>(null);
 
@@ -158,23 +174,40 @@ export function PricePanel({ productId }: { productId: number }) {
     retailer_options: raw?.retailer_options ?? {},
   };
   const selling = data.observations.filter((o) => !o.is_mrp);
+  // Name a cheapest shop only with two or more comparable, recent prices for the same pack.
+  const recentComparable = data.retailers.filter((r) => {
+    const age = ageInDays(r.latest_observed_at);
+    return r.latest_price_per_100 != null && age !== null && age <= PRICE_FRESH_DAYS && matchKind(r, packSize, packUnit) !== "unknown_pack";
+  });
+  const lowest = recentComparable.reduce<RetailerPrice | null>(
+    (best, r) => (best === null || (r.latest_price_per_100 ?? Infinity) < (best.latest_price_per_100 ?? Infinity) ? r : best), null);
+  const cheapestOk = recentComparable.length >= 2 && lowest !== null;
 
   return (
     <Card>
       <SectionHeading
         id="prices-heading"
         title="Prices across shops"
-        subtitle={`Price per ${data.basis} at each shop, how it has moved, and the cheapest place to buy.`}
+        subtitle={`Recorded prices for this product at each shop, per ${data.basis}, with when each was seen and how it was evidenced.`}
       />
       <div className="space-y-4">
         {data.notes.map((n) => <Note key={n} tone={data.is_synthetic ? "warn" : "neutral"}>{n}</Note>)}
 
         {selling.length ? (
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl bg-brand-50/60 p-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted">Cheapest now</p>
-              <p className="mt-1 text-lg font-semibold text-ink">{data.cheapest ?? "—"}</p>
-              <p className="text-xs text-muted">{data.retailers[0]?.latest_price_per_100 != null ? `${formatInr(data.retailers[0].latest_price_per_100)} per ${data.basis}` : ""}</p>
+            <div className="rounded-2xl bg-brand-50/70 p-4">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted">Lowest recorded now</p>
+              {cheapestOk ? (
+                <>
+                  <p className="mt-1 text-lg font-semibold text-ink">{lowest?.retailer_label}</p>
+                  <p className="text-xs text-muted">{`${formatInr(lowest?.latest_price_per_100)} per ${data.basis}`}, among prices from the last {PRICE_FRESH_DAYS} days</p>
+                </>
+              ) : (
+                <>
+                  <p className="mt-1 text-base font-semibold text-ink">Not enough recent prices</p>
+                  <p className="text-xs text-muted">A cheapest shop is named only when two or more shops have a comparable price from the last {PRICE_FRESH_DAYS} days.</p>
+                </>
+              )}
             </div>
             <div className="rounded-2xl bg-slate-50 p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-muted">Price difference between shops</p>
@@ -201,45 +234,50 @@ export function PricePanel({ productId }: { productId: number }) {
           </p>
         ) : null}
 
-        <HistoryChart data={data} />
-
         {data.retailers.length ? (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-sm">
-              <caption className="sr-only">Latest price at each shop</caption>
-              <thead>
-                <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-3 font-medium">Shop</th>
-                  <th className="py-2 pr-3 font-medium">Latest price</th>
-                  <th className="py-2 pr-3 font-medium">Per {data.basis}</th>
-                  <th className="py-2 pr-3 font-medium">Change</th>
-                  <th className="py-2 pr-3 font-medium">Seen</th>
-                  <th className="py-2 font-medium">Evidence</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.retailers.map((r) => {
-                  const href = safeHref(r.source_url);
-                  return (
-                    <tr key={r.retailer} className="border-b border-line/70">
-                      <td className="py-2 pr-3 font-medium text-ink">{href ? <ExternalLink href={href}>{r.retailer_label}</ExternalLink> : r.retailer_label}</td>
-                      <td className="py-2 pr-3">{formatInr(r.latest_price_inr)}{r.pack_size ? <span className="text-xs text-muted"> · {formatNumber(r.pack_size)} {r.pack_unit}</span> : null}</td>
-                      <td className="py-2 pr-3 tabular-nums">{formatInr(r.latest_price_per_100)}</td>
-                      <td className="py-2 pr-3"><TrendArrow trend={r.trend} change={r.change_inr} pct={r.change_percent} /></td>
-                      <td className="py-2 pr-3 text-muted">{day(r.latest_observed_at)}{r.observations > 1 ? ` · ${r.observations} prices` : ""}</td>
-                      <td className="py-2">
-                        <span className="flex flex-wrap gap-1">
-                          <Badge tone={EVIDENCE_TONE[r.evidence]}>{EVIDENCE_LABEL[r.evidence]}</Badge>
-                          {r.outlier ? <Badge tone="amber" title="Far from this product's other prices">Check</Badge> : null}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-ink">Latest price at each shop</h3>
+              <p className="text-xs text-muted">Same product only. Different pack sizes are flagged; compare them per {data.basis}.</p>
+            </div>
+            <div className="hidden grid-cols-[1.3fr_1fr_0.9fr_0.9fr_1.1fr_1.2fr] gap-3 border-b border-line px-4 pb-2 text-xs font-medium uppercase tracking-wide text-muted lg:grid" aria-hidden="true">
+              <span>Shop</span><span>Price · pack</span><span>Per {data.basis}</span><span>Change</span><span>Seen</span><span>Match and evidence</span>
+            </div>
+            <ul className="space-y-2.5 lg:space-y-0 lg:divide-y lg:divide-line" aria-label="Latest price at each shop">
+              {data.retailers.map((r) => {
+                const href = safeHref(r.source_url);
+                const kind = matchKind(r, packSize, packUnit);
+                return (
+                  <li key={r.retailer} className="rounded-2xl border border-line p-4 lg:grid lg:grid-cols-[1.3fr_1fr_0.9fr_0.9fr_1.1fr_1.2fr] lg:items-center lg:gap-3 lg:rounded-none lg:border-0 lg:py-3">
+                    <div className="flex items-start justify-between gap-3 lg:block">
+                      <p className="font-semibold text-ink">{href ? <ExternalLink href={href}>{r.retailer_label}</ExternalLink> : r.retailer_label}</p>
+                      <p className="text-right font-display text-lg font-bold tabular-nums text-ink lg:hidden" aria-hidden="true">
+                        {formatInr(r.latest_price_per_100)}<span className="block font-sans text-[11px] font-normal text-muted">per {data.basis}</span>
+                      </p>
+                    </div>
+                    <p className="mt-1 text-sm text-slate-700 lg:mt-0">
+                      <span className="sr-only lg:hidden">Price: </span>{formatInr(r.latest_price_inr)}
+                      {r.pack_size ? <span className="text-xs text-muted"> · {formatNumber(r.pack_size)} {r.pack_unit}</span> : <span className="text-xs text-muted"> · pack not stated</span>}
+                    </p>
+                    <p className="hidden tabular-nums text-sm font-semibold text-ink lg:block">{formatInr(r.latest_price_per_100)}</p>
+                    <p className="mt-1 text-sm lg:mt-0"><TrendArrow trend={r.trend} change={r.change_inr} pct={r.change_percent} /></p>
+                    <p className="mt-1 text-xs text-muted lg:mt-0">
+                      {day(r.latest_observed_at)}{r.observations > 1 ? ` · ${r.observations} prices` : ""}
+                      <span className="block"><FreshnessTag iso={r.latest_observed_at} prefix="Seen" staleAfterDays={PRICE_FRESH_DAYS} /></span>
+                    </p>
+                    <span className="mt-2 flex flex-wrap gap-1 lg:mt-0">
+                      <MatchBadge kind={kind} />
+                      <Badge tone={EVIDENCE_TONE[r.evidence]}>{EVIDENCE_LABEL[r.evidence]}</Badge>
+                      {r.outlier ? <Badge tone="amber" title="Far from this product's other prices">Check</Badge> : null}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         ) : null}
+
+        <HistoryChart data={data} />
 
         {selling.length ? (
           <details className="text-sm">

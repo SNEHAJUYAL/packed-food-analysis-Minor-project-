@@ -1,0 +1,30 @@
+:root { --ink: #1d1f23; --quiet: #5b616b; --line: #d9dce1; --accent: #2a6f4e; --bad: #a23a2a; --bg: #ffffff; --tint: #f3f6f4; }
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #e8eaed; --quiet: #a3a9b2; --line: #3a3f46; --accent: #6fcf9f; --bad: #ff8a75; --bg: #1c1e21; --tint: #24292a; }
+}
+* { box-sizing: border-box; }
+body { width: 380px; margin: 0; padding: 12px 14px 16px; font: 13px/1.4 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+header a { color: var(--quiet); font-size: 12px; }
+.note { color: var(--quiet); font-size: 12px; margin: 4px 0 8px; }
+.error { color: var(--bad); }
+label { display: block; margin: 6px 0; font-size: 12px; color: var(--quiet); }
+input, select, textarea { display: block; width: 100%; margin-top: 2px; padding: 5px 6px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+input.from-page, select.from-page, textarea.from-page { border-color: var(--accent); background: var(--tint); }
+.row { display: flex; gap: 8px; }
+.row label { flex: 1; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+details { margin: 8px 0; border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+summary { cursor: pointer; font-size: 12px; }
+.req { color: var(--bad); }
+.confirm { display: flex; gap: 6px; align-items: center; color: var(--ink); }
+.confirm input { width: auto; margin: 0; }
+button { width: 100%; margin-top: 8px; padding: 8px; font: inherit; font-weight: 600; color: #fff; background: var(--accent); border: 0; border-radius: 6px; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+#panel h2 { font-size: 15px; margin: 4px 0; }
+#panel .grade { font-size: 28px; font-weight: 700; }
+#panel dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 6px 0; }
+#panel dt { color: var(--quiet); }
+#panel dd { margin: 0; }
+#panel ul { padding-left: 18px; margin: 4px 0; }
+#panel .card { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }

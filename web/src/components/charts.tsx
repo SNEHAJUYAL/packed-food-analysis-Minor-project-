@@ -4,10 +4,10 @@ import type { ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { CountRow } from "@/lib/catalog";
 
-const INK = "#202b25";
+const INK = "#252a26";
 const MUTED = "#5f6961";
 const GRID = "#eef1ea";
-const BAR = "#234b39";
+const BAR = "#163d2b";
 
 function TooltipBox({ active, payload, unit }: { active?: boolean; payload?: { payload: CountRow }[]; unit: string }) {
   if (!active || !payload?.length) return null;
@@ -62,7 +62,7 @@ export function CountBarChart({
               <XAxis
                 dataKey="label"
                 tick={{ fontSize: 11, fill: MUTED }}
-                axisLine={{ stroke: "#cdd3ca" }}
+                axisLine={{ stroke: "#d2cfc4" }}
                 tickLine={false}
                 interval={0}
                 label={xLabel ? { value: xLabel, position: "insideBottom", offset: -12, fontSize: 11, fill: MUTED } : undefined}

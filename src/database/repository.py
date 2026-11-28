@@ -316,13 +316,28 @@ def peer_unit_prices(s: Session, category: Optional[str], basis: Optional[str], 
     return out
 
 
-def save_recommendations(s: Session, source_id: int, preference: str, alternatives: list[dict]) -> None:
+def save_recommendations(s: Session, source_id: int, preference: str, alternatives: list[dict]) -> bool:
+    """Keep one current set of recommendations per product, preference and methodology version.
+
+    Opening the alternatives view used to append a new set on every request. Now an unchanged set is left
+    alone (no write at all), and a changed set replaces the old one. Returns True when rows were written.
+    """
     version = scoring_config()["methodology_version"]
+    existing = s.scalars(select(Recommendation).where(
+        Recommendation.source_product_id == source_id, Recommendation.preference == preference,
+        Recommendation.methodology_version == version).order_by(Recommendation.ranking, Recommendation.id)).all()
+    wanted = [(a["product_id"], a["rank"], a["rationale"], list(a["matching_attributes"] or [])) for a in alternatives]
+    have = [(r.alternative_product_id, r.ranking, r.rationale, list(r.matching_attributes or [])) for r in existing]
+    if wanted == have:
+        return False
+    for r in existing:
+        s.delete(r)
     for a in alternatives:
         s.add(Recommendation(source_product_id=source_id, alternative_product_id=a["product_id"],
                              preference=preference, ranking=a["rank"], rationale=a["rationale"],
                              matching_attributes=a["matching_attributes"], methodology_version=version))
     s.flush()
+    return True
 
 
 def count_products(s: Session) -> int:

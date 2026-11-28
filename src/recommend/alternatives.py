@@ -198,7 +198,7 @@ def alternatives(s: Session, product_id: int, preference: str = "balanced", limi
                                lambda a: a.nutrition_score,
                                reason="{label} has the highest nutrition score ({v:.0f}) in this category."),
     }
-    if store and out:
+    if store:  # writes only when the set changed; an empty result clears an outdated set
         repo.save_recommendations(s, product_id, preference, out)
     return base
 

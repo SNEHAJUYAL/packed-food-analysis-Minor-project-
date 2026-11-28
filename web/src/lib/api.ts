@@ -17,6 +17,9 @@ import type {
   ProductURLCandidateResult,
   SearchResult,
   AskAnswer,
+  AiExplanation,
+  LocalAlternatives,
+  RegionsResult,
 } from "./types";
 
 /**
@@ -179,6 +182,13 @@ export const api = {
     request<PriceSummary>(`/api/products/${encodeURIComponent(String(id))}/prices`, {
       method: "POST", body: JSON.stringify(body), signal,
     }),
+  /** Optional AI explanation of the stored analysis; the score is never changed. */
+  aiExplanation: (id: number | string, refresh = false, signal?: AbortSignal) =>
+    request<AiExplanation>(`/api/products/${encodeURIComponent(String(id))}/ai-explanation${q({ refresh: refresh ? "true" : undefined })}`, { signal }),
+  /** AI suggestions for a state of India, found with Google Search and scored here when found. */
+  localAlternatives: (id: number | string, region: string, signal?: AbortSignal) =>
+    request<LocalAlternatives>(`/api/products/${encodeURIComponent(String(id))}/local-alternatives${q({ region })}`, { signal }),
+  regions: (signal?: AbortSignal) => request<RegionsResult>("/api/reference/regions", { signal }),
 };
 
 export type Api = typeof api;

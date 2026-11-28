@@ -3,14 +3,15 @@ version: alpha
 name: Food Intelligence
 description: Evidence-led packaged-food analysis with a warm, precise consumer decision-support interface.
 colors:
-  primary: "#234B39"
-  deep: "#172C28"
-  sage: "#DDE8D9"
-  soft: "#EAF0E8"
-  ivory: "#F8F6EF"
-  text: "#202B25"
-  muted: "#5F6961"
-  border: "#E5E8E1"
+  primary: "#163D2B"
+  deep: "#0F2A1E"
+  sage: "#A8B9A0"
+  soft: "#E7EDE2"
+  gold: "#C6A66B"
+  ivory: "#F8F5EC"
+  text: "#252A26"
+  muted: "#5C625D"
+  border: "#E7E3D8"
   warning: "#E9A65B"
   danger: "#D96B63"
 typography:
@@ -22,13 +23,13 @@ typography:
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
 rounded:
   control: "0.75rem"
-  card: "1.125rem"
+  card: "1.25rem"
   pill: "9999px"
 spacing:
   content-max: "80rem"
   section-gap: "1.5rem"
 components:
-  app-shell: { navigation: "deep forest sidebar; responsive mobile drawer" }
+  app-shell: { navigation: "deep forest sidebar on desktop; mobile bottom bar (Home, Scan, Compare, Profile, More) with a bottom-sheet menu" }
   card: { surface: "white on warm ivory", border: "subtle", radius: "card" }
   button: { primary: "forest fill", secondary: "white outline", focus: "visible forest ring" }
   field: { surface: "white", border: "line", focus: "visible forest ring" }
@@ -58,7 +59,15 @@ The interface should feel like a food-label inspection desk: warm paper, clear t
 
 ## Colors
 
-Forest `#234B39` anchors actions, deep forest `#172C28` anchors navigation, and ivory `#F8F6EF` warms the canvas. Sage `#DDE8D9` and soft green `#EAF0E8` mark supportive evidence surfaces. Text uses `#202B25`; muted text uses the darker accessible `#5F6961`; borders use `#E5E8E1`. Amber `#E9A65B` signals a recoverable caution, and red `#D96B63` signals an error or potential inconsistency. The color alone never carries a status: labels and icons accompany it.
+Forest `#163D2B` anchors actions and the brand, deep forest `#0F2A1E` anchors navigation, and warm ivory `#F8F5EC` is the canvas, with `#FFFDF8` card surfaces. Sage `#A8B9A0` is the secondary accent and light sage tints (`#EEF2EA`, `#DFE7D9`) mark supportive evidence surfaces. Text is charcoal `#252A26`; muted text `#5C625D` keeps 4.5:1 on ivory; borders use `#E7E3D8`. Muted gold `#C6A66B` is a sparing highlight (logo point, AI explanation accent, step numbers) and never a status colour. Amber signals a recoverable caution and red an error or potential inconsistency. Colour alone never carries a status: labels and icons accompany it.
+
+### Source trust labels
+
+Product sources carry one restrained label from `web/src/lib/labels.ts` (`sourceTrust`): Label verified, Source verified, Retailer listing, Open Food Facts, Search-grounded estimate, User submitted, Unverified, or Synthetic demo. "Label verified" is only shown when the API records a check against the printed pack. Prices and observations also show freshness ("Seen 12 days ago"); a shop is named cheapest only with two or more comparable prices from the last 30 days. Price rows carry an identity class (Same product, Different variant, Pack size not stated) and alternatives are always marked "Alternative product", following `src/normalise/match_class.py`.
+
+### Logo
+
+A geometric leaf on a forest tile whose vein is a check mark, with a small gold point (`LogoMark` in `web/src/components/Brand.tsx`, `web/src/app/icon.svg`). It is drawn on a 32×32 grid so it stays legible as a favicon and extension icon.
 
 ## Typography
 
@@ -66,7 +75,7 @@ Inter is the body and data face; Manrope is reserved for headings. Use tabular n
 
 ## Layout
 
-Application screens use a centered content area up to 80rem inside a responsive shell. Desktop uses a collapsible deep-forest sidebar; mobile uses a top bar and navigation drawer. Cards and section gaps follow the existing 18px card radius and 24px rhythm. Dense comparisons scroll horizontally inside their own region rather than widening the page. Reserve space for async states and product imagery.
+Application screens use a centered content area up to 80rem inside a responsive shell. Desktop uses a collapsible deep-forest sidebar; below 1024px a slim top bar and a fixed bottom navigation bar (Home, Scan, Compare, Profile, More) replace it, and More opens the full menu as a bottom sheet. Cards and section gaps follow the existing 18px card radius and 24px rhythm. Dense comparisons scroll horizontally inside their own region rather than widening the page. Reserve space for async states and product imagery.
 
 ## Elevation & Depth
 

@@ -4,22 +4,26 @@ import Link from "next/link";
 import { NutrientExtras } from "./NutrientExtras";
 import { PricePanel } from "./PricePanel";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { AlternativesPanel } from "./AlternativesPanel";
-import { AnalysisStatusBadge, EvidenceBadge, SyntheticBadge } from "./badges";
+import { AiExplanationPanel, LocalAlternativesPanel } from "./AiInsightsPanel";
+import { AnalysisStatusBadge, EvidenceBadge, FreshnessTag, GradeBadge, MatchBadge, SyntheticBadge, TrustLabel } from "./badges";
 import { ClaimPanel } from "./ClaimPanel";
 import { DataQuality } from "./DataQuality";
 import { IngredientExplorer } from "./IngredientExplorer";
 import { NutritionTable } from "./NutritionTable";
 import { ScoreSummary } from "./ScoreSummary";
-import { IconAlert, IconImage } from "./icons";
-import { Breadcrumbs, Card, ExternalLink, ScoreRing, buttonClass } from "./ui";
-import { formatInr, formatNumber, formatTimestamp, hostOf, humanize, safeHref, unitFromBasis } from "@/lib/format";
+import { IconAlert, IconChevronRight, IconImage } from "./icons";
+import { Breadcrumbs, Card, ExternalLink, buttonClass } from "./ui";
+import { basisLabel, formatInr, formatNumber, formatTimestamp, hostOf, humanize, safeHref, unitFromBasis } from "@/lib/format";
+import { MATCH_INFO, sourceTrust } from "@/lib/labels";
+import { recentStore } from "@/lib/recent";
 import type { Evidence, ProductAnalysis } from "@/lib/types";
 
 const SECTIONS = [
   { id: "score", label: "Score" },
+  { id: "explained", label: "Explained" },
   { id: "nutrition", label: "Nutrition" },
   { id: "micronutrients", label: "Minerals" },
   { id: "prices", label: "Prices" },
@@ -75,6 +79,23 @@ export function ReportView({ analysis, showAlternatives = true }: { analysis: Pr
     : typeof imageUrl === "string" && /^https:\/\//i.test(imageUrl) ? imageUrl : null;
 
   const overall = report.overall;
+  const trust = sourceTrust(source, analysis.is_synthetic);
+  const packText = p.pack_size?.value != null ? `${formatNumber(p.pack_size.value)} ${p.pack_unit?.value ?? ""}`.trim() : null;
+  const variant = p.variant?.value ? String(p.variant.value) : null;
+  const price = p.price_inr?.value ?? null;
+  const mrp = p.mrp_inr?.value ?? null;
+  const allergens = report.ingredients_normalised?.allergens ?? p.allergens ?? [];
+  const hasIngredients = Boolean(p.ingredients_raw?.value) || Boolean(report.ingredients_normalised?.items?.length);
+  const claims = report.dimensions.claims?.claims ?? [];
+  const flagged = claims.filter((c) => c.status === "potential inconsistency for review").length;
+  const offMatch = analysis.extraction_log?.find((e) => e.step === "open-food-facts-match" && e.outcome in MATCH_INFO);
+
+  // Remember the product on this device (name only) for the Home and Profile "opened here" lists.
+  const brandName = p.brand?.value ? String(p.brand.value) : null;
+  useEffect(() => {
+    if (typeof analysis.product_id === "number") recentStore.add({ product_id: analysis.product_id, name, brand: brandName });
+  }, [analysis.product_id, name, brandName]);
+
   return (
     <article className="space-y-6" aria-labelledby="product-title">
       <Breadcrumbs crumbs={[{ label: "Product explorer", href: "/products" }, { label: name }]} />
@@ -95,61 +116,130 @@ export function ReportView({ analysis, showAlternatives = true }: { analysis: Pr
           </div>
         </div>
       ) : null}
-      <Card>
-        <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-        <div>
-        {safeImageUrl && !imageFailed ? (
-          <div className="overflow-hidden rounded-2xl border border-line bg-white">
-            <Image
-              src={safeImageUrl}
-              alt={`${name} product image`}
-              width={960}
-              height={540}
-              unoptimized
-              referrerPolicy="no-referrer"
-              className="mx-auto h-60 w-full object-contain p-3"
-              priority
-              onError={() => setImageFailed(true)}
-            />
-            <p className="border-t border-line bg-slate-50 px-3 py-2 text-xs text-muted">
-              Product image from {analysis.extras?.image_source ?? p.image_url?.source ?? "the extracted listing"}.
-            </p>
+
+      {/* Product hero: image, identity, pack, price and source first; the score is secondary. */}
+      <section className="overflow-hidden rounded-[28px] border border-line bg-surface shadow-[var(--shadow-card)]" aria-label="Product summary">
+        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
+          <div className="border-b border-line bg-ivory/60 p-4 md:border-b-0 md:border-r">
+            {safeImageUrl && !imageFailed ? (
+              <figure className="overflow-hidden rounded-2xl bg-white">
+                <Image
+                  src={safeImageUrl}
+                  alt={`${name} product image`}
+                  width={960}
+                  height={540}
+                  unoptimized
+                  referrerPolicy="no-referrer"
+                  className="mx-auto h-56 w-full object-contain p-4 sm:h-64"
+                  priority
+                  onError={() => setImageFailed(true)}
+                />
+                <figcaption className="border-t border-line px-3 py-2 text-xs text-muted">
+                  Product image from {analysis.extras?.image_source ?? p.image_url?.source ?? "the extracted listing"}.
+                </figcaption>
+              </figure>
+            ) : (
+              <div className="flex h-full min-h-24 flex-row items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white/60 p-4 text-center text-sm text-muted md:min-h-44 md:flex-col md:p-6">
+                <IconImage className="h-8 w-8 shrink-0 text-slate-300 md:mb-2" />
+                <p>Product image not available from this source.</p>
+                {imageUrl ? <p className="mt-1 text-xs">Image source: {p.image_url?.source ?? "product listing"}.</p> : null}
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="flex h-full min-h-48 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-muted">
-            <IconImage className="mb-2 h-8 w-8 text-slate-300" />
-            <p>Product image not available from this source.</p>
-            {imageUrl ? <p className="mt-1 text-xs">Image source: {p.image_url?.source ?? "product listing"}.</p> : null}
-          </div>
-        )}
-        </div>
-        <div className="min-w-0">
-        <div className="flex flex-col-reverse gap-5 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
+
+          <div className="min-w-0 p-5 sm:p-7">
             <div className="flex flex-wrap items-center gap-2">
-              {analysis.is_synthetic ? <SyntheticBadge /> : null}
+              {analysis.is_synthetic ? <SyntheticBadge /> : (
+                <TrustLabel level={trust} detail={source?.source_reliability ? `Reliability: ${humanize(source.source_reliability)}` : null} />
+              )}
               <AnalysisStatusBadge status={analysis.status} />
-              {p.category?.value ? <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-forest">{humanize(String(p.category.value))}</span> : null}
             </div>
-            <h1 id="product-title" className="mt-3 text-2xl font-bold leading-tight text-ink sm:text-[2rem]">
+            {p.category?.value ? (
+              <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-500">{humanize(String(p.category.value))}</p>
+            ) : null}
+            <h1 id="product-title" className="mt-1 text-[1.6rem] font-bold leading-tight text-ink sm:text-[2rem]">
               {name}
             </h1>
-            {p.brand?.value ? <p className="mt-1 text-base text-muted">{p.brand.value}</p> : null}
+            <p className="mt-1.5 text-sm text-muted">
+              {[p.brand?.value ? String(p.brand.value) : null, packText, variant].filter(Boolean).join(" · ") || "Brand and pack size not found"}
+            </p>
+
+            <div className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-3">
+              <div>
+                <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted">Price on this listing</p>
+                {price != null ? (
+                  <p className="mt-0.5 flex items-baseline gap-2">
+                    <span className="font-display text-3xl font-bold tabular-nums text-ink">{formatInr(price)}</span>
+                    {mrp != null && mrp > price ? <span className="text-sm text-muted line-through" aria-label={`MRP ${formatInr(mrp)}`}>{formatInr(mrp)}</span> : null}
+                  </p>
+                ) : (
+                  <p className="mt-0.5 text-sm text-muted">Not stated on the source</p>
+                )}
+              </div>
+              <div>
+                <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted">Unit price</p>
+                <p className="mt-0.5 font-display text-lg font-semibold tabular-nums text-ink">
+                  {pricePer100 !== null ? `${formatInr(pricePer100)} per 100 ${unit}` : <span className="font-sans text-sm font-normal text-muted">Needs price and pack size</span>}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 text-xs text-muted">
+              <FreshnessTag iso={source?.collected_at ?? p.collected_at} />
+              {href ? <span>Source <ExternalLink href={href}>{hostOf(href)}</ExternalLink></span> : null}
+              {offMatch ? (
+                <span className="inline-flex items-center gap-1.5">Open Food Facts cross-check <MatchBadge kind={offMatch.outcome} /></span>
+              ) : null}
+            </div>
+
+            <div className="mt-5 flex flex-wrap gap-2">
+              <a href="#prices" className={`${buttonClass.primary} shrink-0`}>Compare prices</a>
+              {showAlternatives ? <a href="#alternatives" className={`${buttonClass.secondary} shrink-0`}>View alternatives</a> : null}
+              <a href="#score" className="relative inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line px-3.5 text-sm text-ink transition hover:border-brand-300">
+                <GradeBadge grade={overall.grade} size="sm" />
+                <span>
+                  {overall.score !== null && overall.score !== undefined ? `Score ${overall.score}/100` : "Not scored"}
+                  <span className="sr-only"> (rule-based decision-support score, see breakdown)</span>
+                </span>
+              </a>
+            </div>
           </div>
-          <a href="#score" className="flex shrink-0 items-center gap-3 self-start rounded-2xl border border-line p-3 transition hover:border-brand-300 hover:bg-brand-50/40">
-            <ScoreRing
-              score={overall.score}
-              size={84}
-              label={overall.score !== null && overall.score !== undefined ? `Overall score ${overall.score} out of 100` : "Overall score not computed"}
-              caption="overall"
-            />
-            <span className="pr-1 text-xs text-muted">
-              <span className="block font-semibold text-ink">Decision-support score</span>
-              {overall.grade ? `Grade ${overall.grade}` : "No grade"} · see breakdown
-            </span>
-          </a>
         </div>
 
+        {/* At a glance: nutrition basis, allergens and claims, straight from the report. */}
+        <dl className="grid grid-cols-1 divide-y divide-line border-t border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="p-4 sm:p-5">
+            <dt className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted">Nutrition basis</dt>
+            <dd className="mt-1 text-sm text-ink">
+              {p.nutrition_basis ? basisLabel(p.nutrition_basis) : "Not stated"}{" "}
+              <a href="#nutrition" className="text-forest underline-offset-2 hover:underline">see values</a>
+            </dd>
+          </div>
+          <div className="p-4 sm:p-5">
+            <dt className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted">Allergens</dt>
+            <dd className="mt-1 text-sm text-ink">
+              {allergens.length
+                ? <>Contains {allergens.map(humanize).join(", ")}</>
+                : hasIngredients ? "None detected in the listed ingredients (check the pack)" : "Not available: no ingredient list"}
+            </dd>
+          </div>
+          <div className="p-4 sm:p-5">
+            <dt className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted">Pack claims</dt>
+            <dd className="mt-1 text-sm text-ink">
+              {claims.length
+                ? <>{claims.length} checked{flagged ? <span className="text-[#7a4a12]"> · {flagged} for review</span> : null} <a href="#claims" className="text-forest underline-offset-2 hover:underline">details</a></>
+                : "No claims found on the listing"}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <Card>
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-ink">
+            <span>All product details, with evidence labels</span>
+            <IconChevronRight className="h-4 w-4 text-muted transition group-open:rotate-90" />
+          </summary>
         <section className="mt-5" aria-labelledby="overview-heading">
           <h2 id="overview-heading" className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Product overview</h2>
           <dl className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
@@ -200,14 +290,13 @@ export function ReportView({ analysis, showAlternatives = true }: { analysis: Pr
         <div className="mt-5 flex flex-col gap-1 border-t border-line pt-4 text-sm text-slate-700 sm:flex-row sm:flex-wrap sm:gap-x-6">
           <span>
             Source:{" "}
-            {href ? <ExternalLink href={href}>{hostOf(href)}</ExternalLink> : <span className="text-muted">{humanize(source?.source_type ?? "unknown")}</span>}
+            {href ? <span>{hostOf(href)} (linked above)</span> : <span className="text-muted">{humanize(source?.source_type ?? "unknown")}</span>}
           </span>
           {source?.source_reliability ? <span>Reliability: {humanize(source.source_reliability)}</span> : null}
           {source?.extraction_method ? <span>Extraction: {source.extraction_method}</span> : null}
           <span>Methodology v{analysis.methodology_version}</span>
         </div>
-        </div>
-        </div>
+        </details>
       </Card>
 
       <StatusBanner analysis={analysis} />
@@ -224,11 +313,11 @@ export function ReportView({ analysis, showAlternatives = true }: { analysis: Pr
         </div>
       ) : null}
 
-      <nav aria-label="Report sections" className="sticky top-14 z-30 -mx-4 overflow-x-auto border-y border-line bg-canvas/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border lg:top-3">
+      <nav aria-label="Report sections" className="no-scrollbar sticky top-14 z-30 -mx-4 overflow-x-auto border-y border-line bg-canvas/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-full sm:border lg:top-3">
         <ul className="flex gap-1 whitespace-nowrap">
           {SECTIONS.filter((s) => showAlternatives || s.id !== "alternatives").map((s) => (
             <li key={s.id}>
-              <a href={`#${s.id}`} className="inline-block rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-white hover:text-forest">
+              <a href={`#${s.id}`} className="inline-block rounded-full px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-surface hover:text-forest">
                 {s.label}
               </a>
             </li>
@@ -237,15 +326,17 @@ export function ReportView({ analysis, showAlternatives = true }: { analysis: Pr
       </nav>
 
       <div id="score" className="scroll-mt-32"><ScoreSummary report={report} /></div>
+      <div id="explained" className="scroll-mt-32"><AiExplanationPanel productId={analysis.product_id} /></div>
       <div id="nutrition" className="scroll-mt-32"><NutritionTable report={report} /></div>
       <div id="micronutrients" className="scroll-mt-32"><NutrientExtras analysis={analysis} /></div>
-      <div id="prices" className="scroll-mt-32"><PricePanel productId={analysis.product_id} /></div>
+      <div id="prices" className="scroll-mt-32"><PricePanel productId={analysis.product_id} packSize={p.pack_size?.value ?? null} packUnit={p.pack_unit?.value ?? null} /></div>
       <div id="ingredients" className="scroll-mt-32"><IngredientExplorer report={report} /></div>
       <div id="claims" className="scroll-mt-32"><ClaimPanel report={report} /></div>
       <div id="quality" className="scroll-mt-32"><DataQuality analysis={analysis} /></div>
       {showAlternatives ? (
         <div id="alternatives" className="scroll-mt-32">
-          <AlternativesPanel productId={analysis.product_id} />
+          <AlternativesPanel productId={analysis.product_id} category={p.category?.value ? String(p.category.value) : null} sourceNutrition={report.dimensions.nutrition?.score ?? null} />
+          <div className="mt-4"><LocalAlternativesPanel productId={analysis.product_id} /></div>
           <p className="mt-2 text-right text-sm">
             <Link className="text-brand-700 hover:underline" href={`/products/${analysis.product_id}/alternatives`}>
               Open alternatives on their own page

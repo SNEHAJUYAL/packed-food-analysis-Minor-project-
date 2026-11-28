@@ -9,46 +9,49 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  /* Brand palette */
-  --color-forest: #234b39;
-  --color-deep: #172c28;
-  --color-sage: #dde8d9;
-  --color-soft: #eaf0e8;
-  --color-ivory: #f8f6ef;
-  --color-warn: #e9a65b;
-  --color-danger: #d96b63;
+  /* Brand palette (premium consumer direction): forest #163D2B, warm ivory #F8F5EC, sage #A8B9A0,
+     charcoal #252A26, muted gold #C6A66B. Gold is a sparing highlight, never a status colour. */
+  --color-forest: #163d2b;
+  --color-deep: #0f2a1e;
+  --color-sage: #a8b9a0;
+  --color-soft: #e7ede2;
+  --color-ivory: #f8f5ec;
+  --color-gold: #c6a66b;
+  --color-gold-ink: #7a5f2a;
+  --color-warn: #e0a256;
+  --color-danger: #c9645c;
 
-  /* Text and surfaces. `muted` is a step darker than the brand's #737d75 so small text keeps
-     at least 4.5:1 contrast on ivory; #737d75 stays available as `muted-soft` for large or decorative text. */
-  --color-ink: #202b25;
-  --color-muted: #5f6961;
-  --color-muted-soft: #737d75;
-  --color-line: #e5e8e1;
-  --color-canvas: #f8f6ef;
+  /* Text and surfaces. `muted` keeps at least 4.5:1 contrast on ivory and white. */
+  --color-ink: #252a26;
+  --color-muted: #5c625d;
+  --color-muted-soft: #767d77;
+  --color-line: #e7e3d8;
+  --color-canvas: #f8f5ec;
+  --color-surface: #fffdf8;
 
   /* Brand scale used by existing components */
-  --color-brand-50: #eaf0e8;
-  --color-brand-100: #dde8d9;
-  --color-brand-300: #a9c2a6;
-  --color-brand-500: #3b6e55;
-  --color-brand-600: #234b39;
-  --color-brand-700: #172c28;
+  --color-brand-50: #eef2ea;
+  --color-brand-100: #dfe7d9;
+  --color-brand-300: #a8b9a0;
+  --color-brand-500: #2e5e45;
+  --color-brand-600: #163d2b;
+  --color-brand-700: #0f2a1e;
 
-  /* Warm-green neutrals replace Tailwind's cool slate so greys harmonise with the brand. */
-  --color-slate-50: #f6f7f3;
-  --color-slate-100: #eef1ea;
-  --color-slate-200: #e5e8e1;
-  --color-slate-300: #cdd3ca;
-  --color-slate-400: #9aa39b;
-  --color-slate-500: #737d75;
-  --color-slate-600: #5f6961;
-  --color-slate-700: #4a544d;
-  --color-slate-800: #2f3a33;
-  --color-slate-900: #202b25;
+  /* Warm neutrals tuned to charcoal so greys sit with the ivory canvas. */
+  --color-slate-50: #f6f4ee;
+  --color-slate-100: #efece4;
+  --color-slate-200: #e7e3d8;
+  --color-slate-300: #d2cfc4;
+  --color-slate-400: #9d9f98;
+  --color-slate-500: #767d77;
+  --color-slate-600: #5c625d;
+  --color-slate-700: #474c48;
+  --color-slate-800: #33382f;
+  --color-slate-900: #252a26;
 
-  --radius-card: 18px;
-  --shadow-card: 0 1px 2px rgb(23 44 40 / 0.04), 0 4px 16px -8px rgb(23 44 40 / 0.08);
-  --shadow-lift: 0 2px 4px rgb(23 44 40 / 0.05), 0 12px 32px -12px rgb(23 44 40 / 0.18);
+  --radius-card: 20px;
+  --shadow-card: 0 1px 2px rgb(22 61 43 / 0.04), 0 6px 18px -12px rgb(22 61 43 / 0.12);
+  --shadow-lift: 0 2px 6px rgb(22 61 43 / 0.05), 0 18px 40px -18px rgb(22 61 43 / 0.25);
 }
 
 :root {
@@ -97,8 +100,28 @@ h1, h2, h3, .font-display {
   animation: fade-up 0.25s ease-out both;
 }
 
+/* Mobile bottom navigation: keep page content clear of the bar and the home indicator. */
+.pb-bottom-nav {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 1024px) {
+  .pb-bottom-nav { padding-bottom: 0; }
+}
+
+/* Bottom sheet entrance used by the mobile "More" menu. */
+@keyframes sheet-up {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.animate-sheet-up {
+  animation: sheet-up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  .skeleton, .animate-fade-up, .animate-spin {
+  .skeleton, .animate-fade-up, .animate-sheet-up, .animate-spin {
     animation: none !important;
   }
   * {
