@@ -645,16 +645,19 @@ export interface LocalSuggestion {
   overall: number | null;
   better_than_current: boolean | null;
   found_via: string | null;
+  /** Suggested without web search and not found here: an unverified AI idea. */
+  idea_only?: boolean;
 }
 
 export interface LocalAlternatives extends AiMeta {
   region?: string;
   concerns?: string[];
   web_sources?: { title: string; url: string }[];
+  grounded?: boolean;
   suggestions?: LocalSuggestion[];
 }
 
 export interface RegionsResult {
   regions: string[];
-  ai: { explanation: boolean; local_alternatives: boolean; models: string[]; groq_fallback: boolean };
+  ai: { explanation: boolean; local_alternatives: boolean; web_search: boolean; models: string[]; fallbacks: string[] };
 }

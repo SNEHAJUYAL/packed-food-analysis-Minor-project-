@@ -43,4 +43,16 @@ describe("AI insight panels", () => {
     expect(screen.getByText(/Our own score is higher/)).toBeInTheDocument();
     expect(spy.mock.calls.some(([u]) => String(u).includes("region=West+Bengal"))).toBe(true);
   });
+
+  it("labels AI ideas found without web search", async () => {
+    mockFetch((url) => url.includes("/regions")
+      ? { body: { regions: ["India"], ai: {} } }
+      : { body: { available: true, grounded: false, message: "Web search was not available, so these are AI ideas without web sources.",
+          suggestions: [{ name: "Millet Noodles", brand: "Slurrp Farm", why: "Made with millet.", verified: false, idea_only: true,
+            product_id: null, grade: null, overall: null, better_than_current: null, found_via: null }] } });
+    render(<LocalAlternativesPanel productId={1} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Find suggestions" }));
+    expect(await screen.findByText("AI idea · not verified")).toBeInTheDocument();
+    expect(screen.getByText(/Web search was not available/)).toBeInTheDocument();
+  });
 });

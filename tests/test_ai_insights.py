@@ -46,7 +46,8 @@ def reply(parsed, sources=()):
 @pytest.fixture()
 def factory(monkeypatch):
     import os
-    for k in ("GEMINI_API_KEY", "GROQ_API_KEY", "GEMINI_ANALYSIS_MODEL", "GEMINI_MODEL"):
+    for k in ("GEMINI_API_KEY", "GROQ_API_KEY", "GEMINI_ANALYSIS_MODEL", "GEMINI_MODEL", "OPENROUTER_API_KEY",
+              "MISTRAL_API_KEY", "OPENROUTER_MODEL", "MISTRAL_MODEL"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setattr(ai_insights, "_env", lambda name: os.environ.get(name) or None)  # never read the real .env
     eng = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
@@ -126,7 +127,7 @@ def test_local_alternatives_scored_by_our_engine_and_unverified_marked(factory):
         assert len(models.calls) == 1 and s.scalar(select(func.count()).select_from(AiInsight)) == 1
 
 
-def test_without_web_search_only_verified_suggestions_are_shown(factory):
+def test_without_web_search_ideas_are_shown_but_marked(factory):
     sugg = ai_insights.Suggestions(suggestions=[
         {"name": "Oats Noodles", "brand": "Hill Foods", "why": "Less salt."},
         {"name": "Mystery Noodles", "brand": "Nowhere", "why": "Baked."}])
@@ -137,7 +138,9 @@ def test_without_web_search_only_verified_suggestions_are_shown(factory):
             s, pid(s, NOODLES["code"]), "Delhi", client=SimpleNamespace(models=models),
             finder=lambda s, q: (oats, "stored", []) if "Hill" in q else (None, "not_found", []))
     assert out["grounded"] is False and out["web_sources"] == []
-    assert [x["product_id"] for x in out["suggestions"]] == [oats]
+    first, second = out["suggestions"]
+    assert first["product_id"] == oats and first["verified"] and not first["idea_only"]
+    assert second["verified"] is False and second["idea_only"] is True and second["grade"] is None
     assert "Web search was not available" in out["message"]
     assert models.calls[-1]["config"].tools is None
 
@@ -153,3 +156,28 @@ def test_unknown_region_rejected_by_api(factory, monkeypatch):
     assert r["available"] is False
     assert "West Bengal" in c.get("/api/reference/regions").json()["regions"]
     assert c.get("/api/products/999999/ai-explanation").status_code == 404
+
+
+def test_free_fallbacks_used_in_order_when_gemini_quota_is_gone(factory, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    monkeypatch.setenv("GROQ_API_KEY", "q")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "o")
+    calls = []
+
+    class Http:
+        def post(self, url, headers, json):
+            calls.append((url, json["model"]))
+            if "groq" in url:
+                return SimpleNamespace(raise_for_status=lambda: (_ for _ in ()).throw(RuntimeError("429")))
+            body = {"choices": [{"message": {"content": '{"summary": "Salt is high."}'}}]}
+            return SimpleNamespace(raise_for_status=lambda: None, json=lambda: body)
+
+    def gemini_down(*a, **k):
+        raise RuntimeError("429 RESOURCE_EXHAUSTED")
+
+    monkeypatch.setattr(ai_insights, "_gemini", gemini_down)
+    assert ai_insights.status()["fallbacks"] == ["groq", "openrouter"]
+    with factory() as s:
+        out = ai_insights.explain(s, pid(s, NOODLES["code"]), http=Http())
+    assert out["provider"] == "openrouter" and out["model"] == "openrouter/free" and out["summary"] == "Salt is high."
+    assert [u for u, _ in calls] == [ai_insights.FALLBACKS[0][2], ai_insights.FALLBACKS[1][2]]

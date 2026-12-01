@@ -105,9 +105,10 @@ def analysis_models() -> list[str]:
 
 
 def status() -> dict:
-    gemini, groq = bool(_env("GEMINI_API_KEY")), bool(_env("GROQ_API_KEY"))
-    return {"explanation": gemini or groq, "local_alternatives": gemini,
-            "models": analysis_models() if gemini else [], "groq_fallback": groq}
+    gemini = bool(_env("GEMINI_API_KEY"))
+    fallbacks = [name for name, key, _, _ in FALLBACKS if _env(key)]
+    return {"explanation": gemini or bool(fallbacks), "local_alternatives": gemini or bool(fallbacks),
+            "web_search": gemini, "models": analysis_models() if gemini else [], "fallbacks": fallbacks}
 
 
 def _gemini(prompt: str, schema: type[BaseModel], model: str, search: bool, client=None) -> tuple[dict, list[dict]]:
@@ -140,18 +141,41 @@ def _gemini(prompt: str, schema: type[BaseModel], model: str, search: bool, clie
     return data, sources[:8]
 
 
-def _groq(prompt: str, schema: type[BaseModel], http=None) -> dict:
-    import httpx
-    from answer import GROQ_URL
+# Free OpenAI-style chat APIs, tried after Gemini in this order. Each is used only when its key is in .env.
+# Groq: free tier. OpenRouter: free models (model ids ending in ":free", or the "openrouter/free" router), no card.
+# Mistral: free "Experiment" plan (phone check, no card). Override a model with <NAME>_MODEL.
+FALLBACKS = (
+    ("groq", "GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-120b"),
+    ("openrouter", "OPENROUTER_API_KEY", "https://openrouter.ai/api/v1/chat/completions", "openrouter/free"),
+    ("mistral", "MISTRAL_API_KEY", "https://api.mistral.ai/v1/chat/completions", "mistral-small-latest"),
+)
 
-    http = http or httpx.Client(timeout=40)
+
+def _chat(url: str, key_env: str, model: str, prompt: str, schema: type[BaseModel], http=None) -> dict:
+    import httpx
+
+    http = http or httpx.Client(timeout=45)
     hint = "Answer with one JSON object only, matching this JSON schema: " + json.dumps(schema.model_json_schema())
-    r = http.post(GROQ_URL, headers={"Authorization": f"Bearer {_env('GROQ_API_KEY')}"},
-                  json={"model": os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
-                        "response_format": {"type": "json_object"}, "temperature": 0.2,
+    r = http.post(url, headers={"Authorization": f"Bearer {_env(key_env)}"},
+                  json={"model": model, "response_format": {"type": "json_object"}, "temperature": 0.2,
                         "messages": [{"role": "user", "content": prompt + "\n" + hint}]})
     r.raise_for_status()
     return _json(r.json()["choices"][0]["message"]["content"], schema)
+
+
+def _groq(prompt: str, schema: type[BaseModel], http=None) -> dict:
+    name, key, url, model = FALLBACKS[0]
+    return _chat(url, key, os.environ.get("GROQ_MODEL", model), prompt, schema, http)
+
+
+def fallback_attempts(prompt: str, schema: type[BaseModel], http=None) -> list[tuple[str, str, Callable[[], Any]]]:
+    """The configured free fallback providers, as (provider, model, call) for _run."""
+    out = []
+    for name, key, url, default in FALLBACKS:
+        if _env(key):
+            model = _env(f"{name.upper()}_MODEL") or default
+            out.append((name, model, (lambda url=url, key=key, model=model: _chat(url, key, model, prompt, schema, http))))
+    return out
 
 
 def _json(text: str, schema: type[BaseModel]) -> dict:
@@ -295,15 +319,15 @@ def explain(s: Session, product_id: int, refresh: bool = False, client=None, htt
             return _out(hit, True, AI_LABEL)
     st = status()
     if not st["explanation"] and client is None:
-        return {"available": False, "message": "AI explanations are off: add GEMINI_API_KEY (or GROQ_API_KEY) to .env."}
+        return {"available": False, "message": "AI explanations are off: add GEMINI_API_KEY (or GROQ_API_KEY, "
+                                               "OPENROUTER_API_KEY or MISTRAL_API_KEY) to .env."}
     ev = evidence(row, res)
     ev_text = json.dumps(ev, ensure_ascii=False, default=str)
     prompt = EXPLAIN_PROMPT.format(evidence=ev_text)
     attempts = [("gemini", m, (lambda m=m: _gemini(prompt, Explanation, m, False, client)[0]))
                 for m in (analysis_models() or [DEFAULT_FLASH])] if (st["models"] or client is not None) else []
-    if st["groq_fallback"] and client is None:
-        attempts.append(("groq", os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
-                         lambda: _groq(prompt, Explanation, http)))
+    if client is None:
+        attempts += fallback_attempts(prompt, Explanation, http)
     try:
         provider, model, data = _run(attempts)
     except AiUnavailable as exc:
@@ -388,16 +412,17 @@ def local_alternatives(s: Session, product_id: int, region: Optional[str] = None
             hit = None  # an answer made without web search is retried sooner
         if hit:
             return _out(hit, True, LOCAL_LABEL)
-    if not status()["local_alternatives"] and client is None:
+    st = status()
+    if not st["local_alternatives"] and client is None:
         return {"available": False, "region": region,
-                "message": "Regional suggestions need Google Search grounding: add GEMINI_API_KEY to .env."}
+                "message": "Regional suggestions are off: add GEMINI_API_KEY (or another free AI key) to .env."}
     from answer import _find, _label
     label = _label(row.name, row.brand)
     concerns = _concerns(res)
     prompt = LOCAL_PROMPT.format(region=region, label=label, category=(row.category or "packaged food").replace("_", " "),
                                  concerns=", ".join(concerns) or "none in particular; look for an overall better option",
                                  n=MAX_LOCAL)
-    models = analysis_models()
+    models = analysis_models() if (st["web_search"] or client is not None) else []
     attempts = [("gemini", m, (lambda m=m: _gemini(prompt, Suggestions, m, True, client))) for m in models]
     grounded = True
     try:
@@ -405,14 +430,13 @@ def local_alternatives(s: Session, product_id: int, region: Optional[str] = None
         if not sources:
             raise AiUnavailable("no web sources")
     except AiUnavailable:
-        # Without web search (free search quota used up, or nothing found) the names are only ideas: they are
-        # shown only when this app can find the product itself and score it.
+        # Without web search (free search quota used up, or nothing found) the names are only ideas. They are
+        # still shown, but marked as unverified AI ideas unless this app can find the product and score it.
         grounded, sources = False, []
         plain = PLAIN_NOTE + prompt.replace("Use Google Search to find", "Suggest")
         attempts = [("gemini", m, (lambda m=m: _gemini(plain, Suggestions, m, False, client)[0])) for m in models]
-        if status()["groq_fallback"] and client is None:
-            attempts.append(("groq", os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
-                             lambda: _groq(plain, Suggestions)))
+        if client is None:
+            attempts += fallback_attempts(plain, Suggestions)
         try:
             provider, model, data = _run(attempts)
         except AiUnavailable as exc:
@@ -421,20 +445,21 @@ def local_alternatives(s: Session, product_id: int, region: Optional[str] = None
     payload: dict = {"region": region, "concerns": concerns, "web_sources": sources, "grounded": grounded,
                      "suggestions": []}
     seen, items = set(), []
-    for sug in (data.get("suggestions") or [])[:MAX_LOCAL + (0 if grounded else 2)]:
+    for sug in (data.get("suggestions") or [])[:MAX_LOCAL]:
         key = f"{sug.get('brand') or ''} {sug.get('name') or ''}".strip().lower()
         if not key or key in seen or _numbers(sug.get("why") or ""):
             continue
         seen.add(key)
         item = _verify(s, product_id, res, sug, finder or _find)
-        if item and (grounded or item["verified"]):
+        if item:
+            item["idea_only"] = not grounded and not item["verified"]
             items.append(item)
     items.sort(key=lambda i: (not i["verified"], i["better_than_current"] is not True, -(i["overall"] or 0)))
     payload["suggestions"] = items[:MAX_LOCAL]
     if not grounded:
-        payload["message"] = ("Web search was not available, so only suggestions this app could find and score "
-                              "itself are shown.") if items else (
-            "Web search was not available and none of the AI's ideas could be found and scored here.")
+        payload["message"] = ("Web search was not available, so these are AI ideas without web sources. Ones marked "
+                              "'AI idea' could not be found or scored here: check the pack before buying.") if items else (
+            "Web search was not available and the AI had no suggestions.")
     elif not items:
         payload["message"] = "No suggestions with enough evidence were found for this region."
     return _out(_store(s, product_id, res.id, "local_alternatives", region, provider, model, payload), False,

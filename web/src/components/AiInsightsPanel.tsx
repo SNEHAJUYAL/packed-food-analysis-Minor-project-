@@ -107,7 +107,8 @@ export function AiExplanationPanel({ productId }: { productId: number }) {
 }
 
 function SuggestionItem({ s, sourceId }: { s: LocalSuggestion; sourceId: number }) {
-  const label = [s.brand, s.name].filter(Boolean).join(" ");
+  const name = s.name ?? "";
+  const label = s.brand && !name.toLowerCase().startsWith(s.brand.toLowerCase()) ? `${s.brand} ${name}`.trim() : name || s.brand || "";
   return (
     <li className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -129,7 +130,11 @@ function SuggestionItem({ s, sourceId }: { s: LocalSuggestion; sourceId: number 
               <span className="text-sm font-semibold text-ink">{s.overall ?? "—"}</span>
             </>
           ) : (
-            <Badge tone="amber" title="Not found in the stored products or on Open Food Facts, so it has no score here">Not verified</Badge>
+            s.idea_only ? (
+              <Badge tone="amber" title="Suggested by the AI without a web source, and not found in the stored products or on Open Food Facts">AI idea · not verified</Badge>
+            ) : (
+              <Badge tone="amber" title="Not found in the stored products or on Open Food Facts, so it has no score here">Not verified</Badge>
+            )
           )}
         </div>
       </div>
